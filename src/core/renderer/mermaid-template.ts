@@ -124,5 +124,13 @@ export class  MermaidTemplate implements Template {
 
 // utility functions
 function escapeMermaid(str: string) {
-    return str.replace(/[<>]/g,'~').replace('{',"#123;").replace('}',"#125;");
+    // Mermaid uses `~...~` for generics, so `<`/`>` become `~`. The `>` of an
+    // arrow function type (`=>`) must be preserved, otherwise it turns into `=~`
+    // and the stray `~` pairs with the following generic's opening `~`.
+    // Every `{`/`}` has to be escaped (not just the first) or nested object types
+    // break the mermaid parser.
+    return str
+        .replace(/<|(?<!=)>/g, "~")
+        .replace(/\{/g, "#123;")
+        .replace(/\}/g, "#125;");
 }
