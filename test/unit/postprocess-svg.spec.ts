@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseProject } from "../../src/core";
@@ -80,5 +82,34 @@ describe("postProcessSvg", () => {
 
     const out = postProcessSvg(svg, path.resolve(process.cwd(), "out.svg"), declarations);
     expect(out).toMatch(/<a id=\".*\.Katana\" xlink:href=\".*katana\.ts\">\s*<text x=\"1\" y=\"2\">Katana<\/text>\s*<\/a>/i);
+  });
+
+  it("links to the real source extension for .tsx files (#17)", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tsuml2-tsx-"));
+    try {
+      fs.writeFileSync(
+        path.join(tmpDir, "tsconfig.json"),
+        JSON.stringify({ compilerOptions: { target: "es2020", module: "commonjs", jsx: "preserve" } }),
+        "utf8",
+      );
+      fs.writeFileSync(
+        path.join(tmpDir, "comp.tsx"),
+        'export class Widget { render(): string { return "x"; } }',
+        "utf8",
+      );
+
+      const settings = new TsUML2Settings();
+      settings.tsconfig = path.join(tmpDir, "tsconfig.json");
+      settings.glob = path.join(tmpDir, "**/*.tsx").replace(/\\/g, "/");
+      const declarations = parseProject(settings);
+
+      const svg = ["<svg>", "  <text>Widget</text>", "</svg>"].join("\n");
+      const out = postProcessSvg(svg, path.join(tmpDir, "out.svg"), declarations);
+
+      expect(out).toMatch(/xlink:href=\"comp\.tsx\"/);
+      expect(out).not.toMatch(/xlink:href=\"comp\.ts\"/);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });
