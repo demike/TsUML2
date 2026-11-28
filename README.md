@@ -33,8 +33,10 @@ if this is not the case use the tsconfig parameter:
 
 To avoid getting unwanted interfaces / classes you might want to exclude d.ts and spec.ts files:
 ```sh
-tsuml2 --glob "./src/**/!(*.d|*.spec).ts"
+tsuml2 --glob './src/**/!(*.d|*.spec).ts'
 ```
+> **_NOTE:_** Use **single quotes** around the glob. In bash, `!` inside double quotes triggers
+> history expansion (`bash: !: event not found`). Single quotes (or escaping `\!`) avoid this.
 
 ### Options
 ```
