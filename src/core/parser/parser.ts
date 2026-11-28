@@ -88,10 +88,36 @@ export function parseTypes(typeDeclaration: SimpleAST.TypeAliasDeclaration, opti
 
     let propertyDeclarations: SimpleAST.PropertySignature[] = [];
     let methodDeclarations: SimpleAST.MethodSignature[] = [];
+    let heritageClauses: HeritageClause[] = [];
 
     if(typeNode instanceof SimpleAST.TypeLiteralNode) {
         propertyDeclarations = typeNode.getProperties();
         methodDeclarations = typeNode.getMethods();
+    } else if (typeNode instanceof SimpleAST.IntersectionTypeNode) {
+        // An intersection like `Type1 & { propB: string }`: collect the members of
+        // the literal constituents and draw a relationship to each named constituent.
+        const includeTypeIds = options?.memberAssociations === true;
+        const classTypeId = includeTypeIds ? (getFullyQualifiedNameNormalized(typeDeclaration.getSymbol()) ?? "") : "";
+        for (const constituent of typeNode.getTypeNodes()) {
+            if (constituent instanceof SimpleAST.TypeLiteralNode) {
+                propertyDeclarations.push(...constituent.getProperties());
+                methodDeclarations.push(...constituent.getMethods());
+            } else {
+                const constituentType = constituent.getType();
+                const constituentName = getClassOrInterfaceName(constituentType);
+                if (constituentName) {
+                    heritageClauses.push({
+                        clause: constituentName,
+                        clauseTypeId: includeTypeIds
+                            ? (getFullyQualifiedNameNormalized(constituentType.getAliasSymbol() ?? constituentType.getSymbol()) ?? "")
+                            : "",
+                        className: name,
+                        classTypeId,
+                        type: HeritageClauseType.Implements,
+                    });
+                }
+            }
+        }
     } else {
         // no structured type --> lets skip that (for now)
         return; 
@@ -108,7 +134,7 @@ export function parseTypes(typeDeclaration: SimpleAST.TypeAliasDeclaration, opti
     const methods = methodDeclarations.map(parseMethod).filter((p) => p !== undefined) as MethodDetails[];
 
 
-    return new TypeAlias({ name, id, methods, properties });
+    return new TypeAlias({ name, id, methods, properties, heritageClauses });
     
 }
 
