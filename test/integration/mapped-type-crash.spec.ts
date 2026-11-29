@@ -88,4 +88,106 @@ describe("integration: mapped type + intersection does not crash (#21)", () => {
     // the implements relationship is still emitted
     expect(mermaid).toContain("ITransformedTest<|..Should");
   });
+
+  function parse(source: string, overrides?: Partial<TsUML2Settings>) {
+    const tsconfigPath = path.join(tmpDir, "tsconfig.json");
+    const sourcePath = path.join(tmpDir, "test.ts");
+    fs.writeFileSync(
+      tsconfigPath,
+      JSON.stringify({
+        compilerOptions: {
+          target: "es2020",
+          module: "commonjs",
+          strict: true,
+          esModuleInterop: true,
+        },
+      }),
+      "utf8",
+    );
+    fs.writeFileSync(sourcePath, source, "utf8");
+
+    const restoreLog = vi.spyOn(console, "log").mockImplementation(() => {});
+    const restoreErr = vi.spyOn(console, "error").mockImplementation(() => {});
+    const settings = new TsUML2Settings();
+    settings.tsconfig = tsconfigPath;
+    settings.glob = toGlob(path.join(tmpDir, "**/*.ts"));
+    Object.assign(settings, overrides);
+    let declarations: ReturnType<typeof parseProject> | undefined;
+    expect(() => {
+      declarations = parseProject(settings);
+    }).not.toThrow();
+    const mermaid = getMermaidDSL(declarations!, settings);
+    restoreLog.mockRestore();
+    restoreErr.mockRestore();
+    return { declarations: declarations!, mermaid };
+  }
+
+  it("survives a standalone mapped type without intersection", () => {
+    const { declarations } = parse(
+      [
+        "export interface ITest { run(): void; }",
+        "export type Flags = { [K in keyof ITest]: boolean };",
+        "export class Should { run() {} }",
+      ].join("\n"),
+    );
+    const file = declarations[0];
+    expect(file.classes.map((c) => c.name)).toContain("Should");
+    expect(file.interfaces.map((i) => i.name)).toContain("ITest");
+  });
+
+  it("survives utility mapped types as aliases and property types", () => {
+    const { declarations } = parse(
+      [
+        "export interface ITest { run(): void; hide(): void; }",
+        "export type PartialTest = Partial<ITest>;",
+        "export type ReadonlyTest = Readonly<ITest>;",
+        "export type Lookup = Record<string, number>;",
+        "export type OnlyRun = Pick<ITest, \"run\">;",
+        "export type NoHide = Omit<ITest, \"hide\">;",
+        "export class Holder {",
+        "  partial: Partial<ITest>;",
+        "  lookup: Record<string, number>;",
+        "}",
+      ].join("\n"),
+    );
+    const holder = declarations[0].classes.find((c) => c.name === "Holder");
+    expect(holder!.properties.map((p) => p.name)).toEqual(
+      expect.arrayContaining(["partial", "lookup"]),
+    );
+  });
+
+  it("survives readonly/optional modifiers and key remapping without intersection", () => {
+    const { declarations } = parse(
+      [
+        "export interface ITest { run(): void; }",
+        "export type Getters = {",
+        "  readonly [K in keyof ITest as `get${Capitalize<K>}`]?: () => void;",
+        "};",
+        "export class Should { run() {} }",
+      ].join("\n"),
+    );
+    expect(declarations[0].classes.map((c) => c.name)).toContain("Should");
+  });
+
+  it("survives a class implementing a utility mapped type", () => {
+    const { declarations, mermaid } = parse(
+      [
+        "export interface ITest { run(): void; hide(): void; }",
+        "export class Runner implements Partial<ITest> { run() {} }",
+      ].join("\n"),
+    );
+    expect(declarations[0].classes.map((c) => c.name)).toContain("Runner");
+    expect(mermaid).toContain("Partial~ITest~<|..Runner");
+  });
+
+  it("survives mapped types as association targets with memberAssociations", () => {
+    const { declarations } = parse(
+      [
+        "export interface ITest { run(): void; }",
+        "export class Holder { flags: Partial<ITest>; }",
+      ].join("\n"),
+      { memberAssociations: true },
+    );
+    expect(declarations[0].classes.map((c) => c.name)).toContain("Holder");
+  });
 });
