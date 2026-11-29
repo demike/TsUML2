@@ -37,4 +37,41 @@ describe("MermaidTemplate", () => {
       "(a: A) => (b: B) => C~D~",
     );
   });
+
+  it("escapes adjacent closing brackets in nested generics", () => {
+    const settings = new TsUML2Settings();
+    const template = new MermaidTemplate(settings);
+
+    expect(template.plainClassOrInterface("Foo<Bar<T>>")).toBe("Foo~Bar~T~~");
+    expect(template.plainClassOrInterface("Map<string, Array<number>>")).toBe(
+      "Map~string, Array~number~~",
+    );
+  });
+
+  it("preserves `=>` inside generic arguments", () => {
+    const settings = new TsUML2Settings();
+    const template = new MermaidTemplate(settings);
+
+    expect(template.plainClassOrInterface("Handler<(e: Event) => void>")).toBe(
+      "Handler~(e: Event) => void~",
+    );
+  });
+
+  it("escapes the closing bracket of a generic default without touching `=`", () => {
+    const settings = new TsUML2Settings();
+    const template = new MermaidTemplate(settings);
+
+    expect(template.plainClassOrInterface("Repository<Entity = Base>")).toBe(
+      "Repository~Entity = Base~",
+    );
+  });
+
+  it("escapes every brace in unions of object types", () => {
+    const settings = new TsUML2Settings();
+    const template = new MermaidTemplate(settings);
+
+    expect(template.plainClassOrInterface("{ a: number } | { b: string }")).toBe(
+      "#123; a: number #125; | #123; b: string #125;",
+    );
+  });
 });
