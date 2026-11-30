@@ -140,4 +140,23 @@ describe("integration: generate demo diagram DSL", () => {
     // From src/demo/viking.ts: bag: EquipmentPart<any>[] => multiplicity 0..*
     expect(mermaid).toMatch(/Viking~WT~\s+--\s+"0\.\.\*"\s+EquipmentPart~[^~]+~/);
   });
+
+  it("escapes nested object types and preserves arrow types in mermaid (#174)", () => {
+    const settings = demoSettings({ memberAssociations: false });
+    const declarations = parseProject(settings);
+
+    const mermaid = getMermaidDSL(declarations, settings);
+    // From src/demo/escaping.ts: SpellBook.pages / SpellBook.onCast
+    expect(mermaid).toContain("class SpellBook");
+    const pagesLine = mermaid.split("\n").find((l) => l.includes("pages:"));
+    expect(pagesLine).toBeDefined();
+    expect(pagesLine).not.toMatch(/[{}]/);
+    expect(pagesLine).toContain("#123; count: number; binding: #123; material: string;");
+    expect(mermaid).toContain("onCast: (spell: string) => Promise~void~");
+    expect(mermaid).not.toContain("=~");
+
+    const nomnoml = getNomnomlDSL(declarations, settings);
+    expect(nomnoml).toContain("[SpellBook|");
+    expect(nomnoml).toContain("onCast: (spell: string) => Promise<void>");
+  });
 });
