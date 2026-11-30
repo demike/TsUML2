@@ -178,4 +178,21 @@ describe("integration: generate demo diagram DSL", () => {
     expect(nomnoml).toContain("[SpellBook|");
     expect(nomnoml).toContain("onCast: (spell: string) => Promise<void>");
   });
+
+  it("renders intersection type aliases with heritage links (#41)", () => {
+    const settings = demoSettings({ memberAssociations: false });
+    const declarations = parseProject(settings);
+
+    const mermaid = getMermaidDSL(declarations, settings);
+    // From src/demo/intersections.ts
+    expect(mermaid).toContain("class EnchantedDurability");
+    expect(mermaid).toContain("enchantment: string");
+    expect(mermaid).toContain("Durable<|..EnchantedDurability");
+    expect(mermaid).toContain("EnchantedDurability<|..Reinforced");
+
+    const nomnoml = getNomnomlDSL(declarations, settings);
+    expect(nomnoml).toContain("[<type>EnchantedDurability|");
+    expect(nomnoml).toContain("[Durable]<:--[EnchantedDurability]");
+    expect(nomnoml).toContain("[EnchantedDurability]<:--[Reinforced]");
+  });
 });
