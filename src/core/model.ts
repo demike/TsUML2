@@ -1,5 +1,5 @@
 import { ts } from "ts-morph";
-import { relative, resolve, dirname } from "path";
+import { relative, resolve, dirname, sep } from "path";
 import { logger } from "./diagnostics";
 
 export interface MemberDetails {
@@ -90,7 +90,8 @@ export class NamedType {
         fromFile = resolve(dirname(fromFile));
         let rel = relative(fromFile,toFile);
 
-        return rel;
+        // link targets are URLs: use forward slashes on every platform
+        return rel.split(sep).join("/");
 
     }
 }

@@ -226,7 +226,7 @@ describe("postProcessSvg", () => {
       // diagram lives in a sibling folder of src/
       const out = postProcessSvg(svg, path.join(tmpDir, "out", "diagram.svg"), declarations);
 
-      expect(out).toMatch(/xlink:href=\"\.\.[\\/]src[\\/]models[\\/]widget\.ts\"/);
+      expect(out).toMatch(/xlink:href=\"\.\.\/src\/models\/widget\.ts\"/);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -257,7 +257,7 @@ describe("NamedType.getRelativeFilePath", () => {
 
   it("falls back to the id-based .ts path when no source file path is known", () => {
     const type = new NamedType({ name: "Legacy", id: '"/proj/src/legacy".Legacy' });
-    expect(type.getRelativeFilePath("/proj/out.svg")).toBe(path.join("src", "legacy.ts"));
+    expect(type.getRelativeFilePath("/proj/out.svg")).toBe("src/legacy.ts");
     expect(type.getRelativeFilePath()).toBe(path.resolve("/proj/src/legacy.ts"));
   });
 
