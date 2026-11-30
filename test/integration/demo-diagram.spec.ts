@@ -141,6 +141,25 @@ describe("integration: generate demo diagram DSL", () => {
     expect(mermaid).toMatch(/Viking~WT~\s+--\s+"0\.\.\*"\s+EquipmentPart~[^~]+~/);
   });
 
+  it("renders get/set accessors as properties with modifiers (#94)", () => {
+    const settings = demoSettings({ memberAssociations: false });
+    const declarations = parseProject(settings);
+
+    const mermaid = getMermaidDSL(declarations, settings);
+    // From src/demo/accessors.ts: Dojo
+    expect(mermaid).toContain("class Dojo");
+    expect(mermaid).toContain("+count: number$"); // static getter
+    expect(mermaid).toContain("#secret: string"); // protected getter
+    // getter/setter pair appears exactly once inside the Dojo block
+    const dojoBlock = mermaid.split("class Dojo")[1].split("}")[0];
+    expect(dojoBlock.match(/\+name: string/g)).toHaveLength(1);
+
+    const nomnoml = getNomnomlDSL(declarations, settings);
+    expect(nomnoml).toContain("[Dojo|");
+    expect(nomnoml).toContain("+static count: number");
+    expect(nomnoml).toContain("\\#secret: string");
+  });
+
   it("escapes nested object types and preserves arrow types in mermaid (#174)", () => {
     const settings = demoSettings({ memberAssociations: false });
     const declarations = parseProject(settings);
