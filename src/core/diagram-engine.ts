@@ -36,18 +36,24 @@ export function parseProject(settings: TsUML2Settings): FileDeclaration[] {
 
     const classDeclarations = classes.map((c) => parseClasses(c, parserOptions));
     const interfaceDeclarations = interfaces.map((i) => parseInterfaces(i, parserOptions));
+    const typeDeclarations = types
+      .map((t) => parseTypes(t, parserOptions))
+      .filter((t) => t !== undefined) as TypeAlias[];
 
     return {
       fileName: file.getFilePath(),
       classes: classDeclarations,
       interfaces: interfaceDeclarations,
-      types: types.map((t) => parseTypes(t, parserOptions)).filter((t) => t !== undefined) as TypeAlias[],
+      types: typeDeclarations,
       enums: enums.map((e) => parseEnum(e)),
       heritageClauses: [
         ...classDeclarations
           .filter((decl) => decl.heritageClauses.length > 0)
           .map((decl) => decl.heritageClauses),
         ...interfaceDeclarations
+          .filter((decl) => decl.heritageClauses.length > 0)
+          .map((decl) => decl.heritageClauses),
+        ...typeDeclarations
           .filter((decl) => decl.heritageClauses.length > 0)
           .map((decl) => decl.heritageClauses),
       ],

@@ -1,5 +1,5 @@
 import { ts } from "ts-morph";
-import { relative, resolve, dirname } from "path";
+import { relative, resolve, dirname, sep } from "path";
 import { logger } from "./diagnostics";
 
 export interface MemberDetails {
@@ -38,7 +38,9 @@ export interface ClassOrIfOptions {
     id: string,
     properties: PropertyDetails[],
     methods: MethodDetails[],
-    heritageClauses?: HeritageClause[]
+    heritageClauses?: HeritageClause[],
+    /** actual path of the source file defining this type (keeps the real extension, e.g. .tsx) */
+    sourceFilePath?: string
 }
 
 export interface FileDeclaration {
@@ -57,30 +59,40 @@ export interface FileDeclaration {
 export class NamedType {
     public name: string;
     public id: string;
+    /** actual source file path (with its real extension); falls back to the id when absent */
+    public sourceFilePath?: string;
 
-    constructor(options: {name: string, id: string}) {
+    constructor(options: {name: string, id: string, sourceFilePath?: string}) {
         this.name = options.name;
         this.id = options.id;
+        this.sourceFilePath = options.sourceFilePath;
     }
 
     getRelativeFilePath(fromFile?: string | null) {
-        const rx = /"(.*)"/;
-        const result = rx.exec(this.id);
-        if(!result) {
-            logger().warn("Could not compute path to class/interface definition", { id: this.id });
-            return "";
+        let toFile: string;
+        if (this.sourceFilePath) {
+            // use the real file path so non-.ts extensions (.tsx, .mts, .cts) link correctly
+            toFile = resolve(this.sourceFilePath);
+        } else {
+            const rx = /"(.*)"/;
+            const result = rx.exec(this.id);
+            if(!result) {
+                logger().warn("Could not compute path to class/interface definition", { id: this.id });
+                return "";
+            }
+            toFile = resolve(result[1] + '.ts');
         }
 
-        const toFile = resolve(result[1] + '.ts');
         if(!fromFile) {
             // return the absolute path if no fromFile is given
             return toFile;
         }
         fromFile = resolve(dirname(fromFile));
         let rel = relative(fromFile,toFile);
-        
-        return rel;
-         
+
+        // link targets are URLs: use forward slashes on every platform
+        return rel.split(sep).join("/");
+
     }
 }
 
@@ -110,7 +122,8 @@ export class Clazz extends Interface {
 export interface EnumOptions {
     name: string,
     id: string,
-    enumItems: string[]
+    enumItems: string[],
+    sourceFilePath?: string
 }
 export class Enum extends NamedType {
     items: string[] = [];
