@@ -56,6 +56,9 @@ export function parseClasses(classDeclaration: SimpleAST.ClassDeclaration, optio
         properties.push(...ctorProperties);
     }
 
+    // get/set accessors are not part of getProperties()/getMethods(); represent them as properties
+    properties.push(...parseAccessors(classDeclaration.getGetAccessors(), classDeclaration.getSetAccessors(), options));
+
     const methods = methodDeclarations.map(parseMethod).filter((p) => p !== undefined) as MethodDetails[];
 
     return new Clazz({ name: className, properties, methods, id, heritageClauses: parseClassHeritageClauses(classDeclaration, options) });
@@ -133,6 +136,9 @@ export function parseTypes(typeDeclaration: SimpleAST.TypeAliasDeclaration, opti
     const properties = propertyDeclarations.map((p) => parseProperty(p, options)).filter((p) => p !== undefined) as PropertyDetails[];
     const methods = methodDeclarations.map(parseMethod).filter((p) => p !== undefined) as MethodDetails[];
 
+    if (typeNode instanceof SimpleAST.TypeLiteralNode) {
+        properties.push(...parseAccessors(typeNode.getGetAccessors(), typeNode.getSetAccessors(), options));
+    }
 
     return new TypeAlias({ name, id, methods, properties, heritageClauses });
     
@@ -164,6 +170,62 @@ function parseProperty(
         return prop;
     }
 
+}
+
+/**
+ * Represent get/set accessors as properties. A getter's return type (or, for a
+ * write-only accessor, the setter's parameter type) becomes the property type.
+ * When both a getter and a setter exist for the same name, the getter wins and
+ * the pair is shown as a single property.
+ */
+function parseAccessors(
+    getAccessors: SimpleAST.GetAccessorDeclaration[],
+    setAccessors: SimpleAST.SetAccessorDeclaration[],
+    options?: ParserOptions,
+): PropertyDetails[] {
+    const includeTypeString = shouldComputePropertyTypeString(options);
+    const includeTypeIds = shouldComputePropertyTypeIds(options);
+    const properties: PropertyDetails[] = [];
+    const seen = new Set<string>();
+
+    for (const acc of getAccessors) {
+        const sym = acc.getSymbol();
+        if (!sym) {
+            continue;
+        }
+        const name = sym.getName();
+        seen.add(name);
+        const type = acc.getReturnType();
+        properties.push({
+            modifierFlags: acc.getCombinedModifierFlags(),
+            name,
+            type: includeTypeString ? getTypeAsString(type) : undefined,
+            typeIds: includeTypeIds ? getTypeIdsFromType(type) : [],
+            optional: false,
+        });
+    }
+
+    for (const acc of setAccessors) {
+        const sym = acc.getSymbol();
+        if (!sym) {
+            continue;
+        }
+        const name = sym.getName();
+        if (seen.has(name)) {
+            continue; // already represented by its getter
+        }
+        seen.add(name);
+        const type = acc.getParameters()[0]?.getType();
+        properties.push({
+            modifierFlags: acc.getCombinedModifierFlags(),
+            name,
+            type: includeTypeString ? getTypeAsString(type) : undefined,
+            typeIds: includeTypeIds ? getTypeIdsFromType(type) : [],
+            optional: false,
+        });
+    }
+
+    return properties;
 }
 
 function parseMethod(methodDeclaration: SimpleAST.MethodDeclaration | SimpleAST.MethodSignature) : MethodDetails | undefined{
