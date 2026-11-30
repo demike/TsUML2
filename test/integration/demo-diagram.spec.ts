@@ -195,4 +195,18 @@ describe("integration: generate demo diagram DSL", () => {
     expect(nomnoml).toContain("[Durable]<:--[EnchantedDurability]");
     expect(nomnoml).toContain("[EnchantedDurability]<:--[Reinforced]");
   });
+
+  it("parses mapped types without crashing and keeps the declarations (#21)", () => {
+    const settings = demoSettings({ memberAssociations: false });
+    const declarations = parseProject(settings);
+
+    const mermaid = getMermaidDSL(declarations, settings);
+    // From src/demo/mapped-types.ts: Gladiator implements the mapped-type alias
+    expect(mermaid).toContain("class Gladiator");
+    expect(mermaid).toContain("SkillFlags<|..Gladiator");
+
+    const nomnoml = getNomnomlDSL(declarations, settings);
+    expect(nomnoml).toContain("[Gladiator|");
+    expect(nomnoml).toContain("[SkillFlags]<:--[Gladiator]");
+  });
 });
