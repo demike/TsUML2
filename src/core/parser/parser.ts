@@ -61,7 +61,7 @@ export function parseClasses(classDeclaration: SimpleAST.ClassDeclaration, optio
 
     const methods = methodDeclarations.map(parseMethod).filter((p) => p !== undefined) as MethodDetails[];
 
-    return new Clazz({ name: className, properties, methods, id, heritageClauses: parseClassHeritageClauses(classDeclaration, options) });
+    return new Clazz({ name: className, properties, methods, id, heritageClauses: parseClassHeritageClauses(classDeclaration, options), sourceFilePath: sourceFile.getFilePath() });
 }
 
 export function parseInterfaces(interfaceDeclaration: SimpleAST.InterfaceDeclaration, options?: ParserOptions) {
@@ -80,7 +80,7 @@ export function parseInterfaces(interfaceDeclaration: SimpleAST.InterfaceDeclara
     const properties = propertyDeclarations.map((p) => parseProperty(p, options)).filter((p) => p !== undefined) as PropertyDetails[];
     const methods = methodDeclarations.map(parseMethod).filter((p) => p !== undefined) as MethodDetails[];
   
-    return new Interface({ name: interfaceName, properties, methods, id, heritageClauses: parseInterfaceHeritageClauses(interfaceDeclaration, options) });
+    return new Interface({ name: interfaceName, properties, methods, id, heritageClauses: parseInterfaceHeritageClauses(interfaceDeclaration, options), sourceFilePath: sourceFile.getFilePath() });
 }
 
 export function parseTypes(typeDeclaration: SimpleAST.TypeAliasDeclaration, options?: ParserOptions) {
@@ -140,7 +140,7 @@ export function parseTypes(typeDeclaration: SimpleAST.TypeAliasDeclaration, opti
         properties.push(...parseAccessors(typeNode.getGetAccessors(), typeNode.getSetAccessors(), options));
     }
 
-    return new TypeAlias({ name, id, methods, properties, heritageClauses });
+    return new TypeAlias({ name, id, methods, properties, heritageClauses, sourceFilePath: sourceFile.getFilePath() });
     
 }
 
@@ -252,7 +252,7 @@ export function parseEnum(enumDeclaration: SimpleAST.EnumDeclaration) {
 
     enumDeclaration.getMembers().forEach(mem => enumItems.push(mem.getName()))
 
-    return new Enum({ name: enumName, id, enumItems });
+    return new Enum({ name: enumName, id, enumItems, sourceFilePath: sourceFile.getFilePath() });
 }
 
 export function parseClassHeritageClauses(classDeclaration: SimpleAST.ClassDeclaration, options?: ParserOptions) {
