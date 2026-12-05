@@ -3,6 +3,7 @@ import * as fs from "fs/promises";
 import { TsUML2Settings } from "./tsuml2-settings";
 import type { FileDeclaration } from "./model";
 import {
+  createParseEngine,
   getMermaidDSL,
   getNomnomlDSL,
   parseProject,
@@ -43,11 +44,13 @@ export async function createDiagram(settings: TsUML2Settings, options: CreateDia
 
 // Re-export pure APIs for library usage.
 export {
+  createParseEngine,
   parseProject,
   getNomnomlDSL,
   getMermaidDSL,
   renderNomnomlSvgFromDeclarations,
 };
+export type { ParseEngine } from "./parser/parser";
 
 export type { Diagnostic, DiagnosticLevel, DiagnosticsCollector } from "./diagnostics";
 export {
