@@ -102,8 +102,8 @@ function capture(corpus: { name: string; glob: string }, variant: { name: string
     const model = normalizeDeep(JSON.parse(JSON.stringify({ declarations, warnings })));
     return {
       model,
-      nomnoml: normalize(getNomnomlDSL(declarations, settings)),
-      mermaid: normalize(getMermaidDSL(declarations, settings)),
+      nomnoml: normalize(getNomnomlDSL(declarations, settings)).replace(/\r\n/g, "\n"),
+      mermaid: normalize(getMermaidDSL(declarations, settings)).replace(/\r\n/g, "\n"),
     };
   } finally {
     provideDiagnostics(previous);
@@ -195,8 +195,9 @@ describe("golden masters: engine parity baseline", () => {
 
         const master: Captured = {
           model: JSON.parse(fs.readFileSync(files.model, "utf8")),
-          nomnoml: fs.readFileSync(files.nomnoml, "utf8"),
-          mermaid: fs.readFileSync(files.mermaid, "utf8"),
+          // git may check out text files with CRLF on Windows; compare content, not EOLs
+          nomnoml: fs.readFileSync(files.nomnoml, "utf8").replace(/\r\n/g, "\n"),
+          mermaid: fs.readFileSync(files.mermaid, "utf8").replace(/\r\n/g, "\n"),
         };
 
         expect(
