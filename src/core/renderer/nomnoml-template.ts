@@ -1,5 +1,5 @@
 import { PropertyDetails, MethodDetails, MemberAssociation} from "../model";
-import { ts } from "ts-morph";
+import { ModifierFlags } from "typescript/ast";
 import { TsUML2Settings } from "../tsuml2-settings";
 import { Template } from "./template";
 
@@ -76,7 +76,7 @@ export class NomnomlTemplate implements Template {
         return retVal;
     }
 
-    private modifierTemplate(modifierFlags: ts.ModifierFlags): string {
+    private modifierTemplate(modifierFlags: ModifierFlags): string {
 
         if (!this.settings.modifiers) {
             return "";
@@ -85,17 +85,17 @@ export class NomnomlTemplate implements Template {
         let retVal = "";
     
            // UML2: static member should be underlined --> Not supported by nomnoml 
-        if(modifierFlags & ts.ModifierFlags.Static) {
+        if(modifierFlags & ModifierFlags.Static) {
             retVal = "static " ;
         }
     
-        if(modifierFlags & ts.ModifierFlags.Abstract) {
+        if(modifierFlags & ModifierFlags.Abstract) {
             retVal = "abstract " ;
         }
     
-        if(modifierFlags & ts.ModifierFlags.Private) {
+        if(modifierFlags & ModifierFlags.Private) {
             retVal = "-" + retVal;
-        } else if(modifierFlags & ts.ModifierFlags.Protected) {
+        } else if(modifierFlags & ModifierFlags.Protected) {
             retVal = "\\#" + retVal;
         } else {
             retVal = "+" + retVal;

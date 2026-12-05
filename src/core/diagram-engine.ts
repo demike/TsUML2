@@ -1,10 +1,9 @@
-import { ExportGetableNode } from "ts-morph";
 import { renderNomnomlSVG } from "./io";
 import { postProcessSvg, Emitter, emit } from "./emitter";
 import { TsUML2Settings } from "./tsuml2-settings";
 import { FileDeclaration, TypeAlias } from "./model";
 import { parseAssociations } from "./parser";
-import { getAst, parseClasses, parseEnum, parseInterfaces, parseTypes } from "./parser/parser";
+import { createEngine, declarationsOf, isExportedDeclaration, parseClasses, parseEnum, parseInterfaces, parseTypes } from "./parser/parser";
 import { MermaidTemplate } from "./renderer/mermaid-template";
 import { NomnomlTemplate } from "./renderer/nomnoml-template";
 
@@ -13,58 +12,57 @@ import { NomnomlTemplate } from "./renderer/nomnoml-template";
  * No logging, no file IO.
  */
 export function parseProject(settings: TsUML2Settings): FileDeclaration[] {
-  const ast = getAst(settings.tsconfig, settings.glob);
-  const files = ast.getSourceFiles();
+  const engine = createEngine(settings.tsconfig, settings.glob);
+  try {
+    const parserOptions = {
+      propertyTypes: settings.propertyTypes,
+      memberAssociations: settings.memberAssociations,
+    };
 
-  const parserOptions = {
-    propertyTypes: settings.propertyTypes,
-    memberAssociations: settings.memberAssociations,
-  };
+    const declarations: FileDeclaration[] = engine.sourceFiles.map((file) => {
+      let { classes, interfaces, enums, types } = declarationsOf(file);
 
-  const declarations: FileDeclaration[] = files.map((file) => {
-    let classes = file.getClasses();
-    let interfaces = file.getInterfaces();
-    let enums = file.getEnums();
-    let types = file.getTypeAliases();
+      if (settings.exportedTypesOnly) {
+        classes = classes.filter(isExportedDeclaration);
+        interfaces = interfaces.filter(isExportedDeclaration);
+        enums = enums.filter(isExportedDeclaration);
+        types = types.filter(isExportedDeclaration);
+      }
 
-    if (settings.exportedTypesOnly) {
-      classes = removeNonExportedNodes(classes);
-      interfaces = removeNonExportedNodes(interfaces);
-      enums = removeNonExportedNodes(enums);
-      types = removeNonExportedNodes(types);
+      const classDeclarations = classes.map((c) => parseClasses(c, engine, parserOptions));
+      const interfaceDeclarations = interfaces.map((i) => parseInterfaces(i, engine, parserOptions));
+      const typeDeclarations = types
+        .map((t) => parseTypes(t, engine, parserOptions))
+        .filter((t) => t !== undefined) as TypeAlias[];
+
+      return {
+        fileName: file.fileName,
+        classes: classDeclarations,
+        interfaces: interfaceDeclarations,
+        types: typeDeclarations,
+        enums: enums.map((e) => parseEnum(e, engine)),
+        heritageClauses: [
+          ...classDeclarations
+            .filter((decl) => decl.heritageClauses.length > 0)
+            .map((decl) => decl.heritageClauses),
+          ...interfaceDeclarations
+            .filter((decl) => decl.heritageClauses.length > 0)
+            .map((decl) => decl.heritageClauses),
+          ...typeDeclarations
+            .filter((decl) => decl.heritageClauses.length > 0)
+            .map((decl) => decl.heritageClauses),
+        ],
+      };
+    });
+
+    if (settings.memberAssociations) {
+      parseAssociations(declarations);
     }
 
-    const classDeclarations = classes.map((c) => parseClasses(c, parserOptions));
-    const interfaceDeclarations = interfaces.map((i) => parseInterfaces(i, parserOptions));
-    const typeDeclarations = types
-      .map((t) => parseTypes(t, parserOptions))
-      .filter((t) => t !== undefined) as TypeAlias[];
-
-    return {
-      fileName: file.getFilePath(),
-      classes: classDeclarations,
-      interfaces: interfaceDeclarations,
-      types: typeDeclarations,
-      enums: enums.map((e) => parseEnum(e)),
-      heritageClauses: [
-        ...classDeclarations
-          .filter((decl) => decl.heritageClauses.length > 0)
-          .map((decl) => decl.heritageClauses),
-        ...interfaceDeclarations
-          .filter((decl) => decl.heritageClauses.length > 0)
-          .map((decl) => decl.heritageClauses),
-        ...typeDeclarations
-          .filter((decl) => decl.heritageClauses.length > 0)
-          .map((decl) => decl.heritageClauses),
-      ],
-    };
-  });
-
-  if (settings.memberAssociations) {
-    parseAssociations(declarations);
+    return declarations;
+  } finally {
+    engine.dispose();
   }
-
-  return declarations;
 }
 
 /** Pure: returns nomnoml DSL for given declarations/settings. */
@@ -107,8 +105,4 @@ function getNomnomlDSLHeader(settings: TsUML2Settings): string {
 
 function getMermaidDSLHeader(settings: TsUML2Settings): string {
   return "\nclassDiagram\n" + settings.mermaid.join("\n") + "\n";
-}
-
-function removeNonExportedNodes<T extends ExportGetableNode>(nodes: T[]): T[] {
-  return nodes.filter((n) => n.isExported());
 }

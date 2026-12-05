@@ -2,7 +2,7 @@
 import { MemberAssociation, MethodDetails, PropertyDetails } from '../model';
 import { TsUML2Settings } from '../tsuml2-settings';
 import { Template } from './template';
-import { ts } from 'ts-morph';
+import { ModifierFlags } from 'typescript/ast';
 export class  MermaidTemplate implements Template {
     public readonly composition = "+->";
 
@@ -89,7 +89,7 @@ export class  MermaidTemplate implements Template {
         return this.applyModifiers(method.modifierFlags, retVal);
     }
     
-    private applyModifiers(modifierFlags: ts.ModifierFlags, method: string): string {
+    private applyModifiers(modifierFlags: ModifierFlags, method: string): string {
 
         if (!this.settings.modifiers) {
             return method;
@@ -97,9 +97,9 @@ export class  MermaidTemplate implements Template {
     
         let retVal = "";
     
-        if(modifierFlags & ts.ModifierFlags.Private) {
+        if(modifierFlags & ModifierFlags.Private) {
             retVal = "-" ;
-        } else if(modifierFlags & ts.ModifierFlags.Protected) {
+        } else if(modifierFlags & ModifierFlags.Protected) {
             retVal = "#";
         } else {
             retVal = "+";
@@ -108,12 +108,12 @@ export class  MermaidTemplate implements Template {
         retVal += method;
     
         // UML2: static member will be underlined 
-        if(modifierFlags & ts.ModifierFlags.Static) {
+        if(modifierFlags & ModifierFlags.Static) {
             retVal = retVal + "$" ;
         }
     
         // abstract member will be italic
-        if(modifierFlags & ts.ModifierFlags.Abstract) {
+        if(modifierFlags & ModifierFlags.Abstract) {
             retVal = retVal + "*" ;
         }
     

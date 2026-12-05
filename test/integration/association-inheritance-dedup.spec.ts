@@ -6,7 +6,7 @@ import { getMermaidDSL, parseProject } from "../../src/core";
 import { TsUML2Settings } from "../../src/core/tsuml2-settings";
 
 function toGlob(p: string) {
-  // ts-morph globs are happier with forward slashes
+  // globs are happier with forward slashes
   return p.replace(/\\/g, "/");
 }
 

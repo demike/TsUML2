@@ -9,14 +9,16 @@
   "devDependencies": {
     "@types/node": "^26.6.5",
     "@types/yargs": "^17.0.32",
-    "typescript": "^5.4.5",
     "vitest": "^5.0.5"
   },
   "dependencies": {
     "chalk": "^4.1.2",
     "nomnoml": "^1.6.2",
-    "ts-morph": "^22.0.0",
+    "typescript": "~7.1.1-rc",
     "yargs": "^17.7.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

@@ -1,0 +1,448 @@
+{
+  "declarations": [
+    {
+      "classes": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/test/golden/fixtures/composites\".Company",
+          "methods": [],
+          "name": "Company",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "staff",
+              "optional": false,
+              "type": "Person[]",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "founder",
+              "optional": false,
+              "type": "Circle | Person",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/test/golden/fixtures/composites.ts"
+        },
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/test/golden/fixtures/composites\".Gallery",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "makeShape",
+              "returnType": "Shape"
+            },
+            {
+              "modifierFlags": 0,
+              "name": "findCircle",
+              "returnType": "Circle | undefined"
+            }
+          ],
+          "name": "Gallery",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "unionProp",
+              "optional": false,
+              "type": "Aged | Named",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "intersectionProp",
+              "optional": false,
+              "type": "NamedAndAged",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "aliasUnionProp",
+              "optional": false,
+              "type": "NamedOrAged",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "arrayOfUnion",
+              "optional": false,
+              "type": "(Circle | Named)[]",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "colorProp",
+              "optional": false,
+              "type": "Color",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "colorOrShape",
+              "optional": false,
+              "type": "Shape | Color",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "shapeRef",
+              "optional": false,
+              "type": "Shape",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "nodeRef",
+              "optional": false,
+              "type": "LinkedNode",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "maybeCircle",
+              "optional": true,
+              "type": "Circle",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/test/golden/fixtures/composites.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "Hidden",
+              "classTypeId": "",
+              "clause": "Circle",
+              "clauseTypeId": "",
+              "type": 0
+            }
+          ],
+          "id": "\"<root>/test/golden/fixtures/composites\".Hidden",
+          "methods": [],
+          "name": "Hidden",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "secret",
+              "optional": false,
+              "type": "boolean",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/test/golden/fixtures/composites.ts"
+        },
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/test/golden/fixtures/composites\".Wrapper",
+          "methods": [],
+          "name": "Wrapper",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "hidden",
+              "optional": false,
+              "type": "Hidden",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/test/golden/fixtures/composites.ts"
+        }
+      ],
+      "enums": [],
+      "fileName": "<root>/test/golden/fixtures/composites.ts",
+      "heritageClauses": [
+        [
+          {
+            "className": "Hidden",
+            "classTypeId": "",
+            "clause": "Circle",
+            "clauseTypeId": "",
+            "type": 0
+          }
+        ],
+        [
+          {
+            "className": "Employee",
+            "classTypeId": "",
+            "clause": "Person",
+            "clauseTypeId": "",
+            "type": 1
+          }
+        ],
+        [
+          {
+            "className": "NamedAndAged",
+            "classTypeId": "",
+            "clause": "Named",
+            "clauseTypeId": "",
+            "type": 1
+          },
+          {
+            "className": "NamedAndAged",
+            "classTypeId": "",
+            "clause": "Aged",
+            "clauseTypeId": "",
+            "type": 1
+          }
+        ]
+      ],
+      "interfaces": [
+        {
+          "heritageClauses": [
+            {
+              "className": "Employee",
+              "classTypeId": "",
+              "clause": "Person",
+              "clauseTypeId": "",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/test/golden/fixtures/composites\".Employee",
+          "methods": [],
+          "name": "Employee",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "employer",
+              "optional": false,
+              "type": "Company",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/test/golden/fixtures/composites.ts"
+        }
+      ],
+      "types": [
+        {
+          "heritageClauses": [
+            {
+              "className": "NamedAndAged",
+              "classTypeId": "",
+              "clause": "Named",
+              "clauseTypeId": "",
+              "type": 1
+            },
+            {
+              "className": "NamedAndAged",
+              "classTypeId": "",
+              "clause": "Aged",
+              "clauseTypeId": "",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/test/golden/fixtures/composites\".NamedAndAged",
+          "methods": [],
+          "name": "NamedAndAged",
+          "properties": [],
+          "sourceFilePath": "<root>/test/golden/fixtures/composites.ts"
+        }
+      ]
+    },
+    {
+      "classes": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/test/golden/fixtures/shapes\".Shape",
+          "methods": [
+            {
+              "modifierFlags": 64,
+              "name": "area",
+              "returnType": "number"
+            },
+            {
+              "modifierFlags": 0,
+              "name": "describe",
+              "returnType": "string"
+            }
+          ],
+          "name": "Shape",
+          "properties": [
+            {
+              "modifierFlags": 72,
+              "name": "sides",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 260,
+              "name": "count",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "Circle",
+              "classTypeId": "",
+              "clause": "Shape",
+              "clauseTypeId": "",
+              "type": 0
+            }
+          ],
+          "id": "\"<root>/test/golden/fixtures/shapes\".Circle",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "area",
+              "returnType": "number"
+            }
+          ],
+          "name": "Circle",
+          "properties": [
+            {
+              "modifierFlags": 8,
+              "name": "sides",
+              "optional": false,
+              "type": "0",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 9,
+              "name": "radius",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
+        },
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/test/golden/fixtures/shapes\".LinkedNode",
+          "methods": [],
+          "name": "LinkedNode",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "next",
+              "optional": true,
+              "type": "LinkedNode",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "children",
+              "optional": false,
+              "type": "LinkedNode[]",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
+        }
+      ],
+      "enums": [
+        {
+          "id": "\"<root>/test/golden/fixtures/shapes\".Color",
+          "items": [
+            "Red",
+            "Green",
+            "Blue"
+          ],
+          "name": "Color",
+          "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
+        }
+      ],
+      "fileName": "<root>/test/golden/fixtures/shapes.ts",
+      "heritageClauses": [
+        [
+          {
+            "className": "Circle",
+            "classTypeId": "",
+            "clause": "Shape",
+            "clauseTypeId": "",
+            "type": 0
+          }
+        ],
+        [
+          {
+            "className": "Person",
+            "classTypeId": "",
+            "clause": "Named",
+            "clauseTypeId": "",
+            "type": 1
+          },
+          {
+            "className": "Person",
+            "classTypeId": "",
+            "clause": "Aged",
+            "clauseTypeId": "",
+            "type": 1
+          }
+        ]
+      ],
+      "interfaces": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/test/golden/fixtures/shapes\".Named",
+          "methods": [],
+          "name": "Named",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "name",
+              "optional": false,
+              "type": "string",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
+        },
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/test/golden/fixtures/shapes\".Aged",
+          "methods": [],
+          "name": "Aged",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "age",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "Person",
+              "classTypeId": "",
+              "clause": "Named",
+              "clauseTypeId": "",
+              "type": 1
+            },
+            {
+              "className": "Person",
+              "classTypeId": "",
+              "clause": "Aged",
+              "clauseTypeId": "",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/test/golden/fixtures/shapes\".Person",
+          "methods": [],
+          "name": "Person",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "nickname",
+              "optional": true,
+              "type": "string",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
+        }
+      ],
+      "types": []
+    }
+  ],
+  "warnings": []
+}
