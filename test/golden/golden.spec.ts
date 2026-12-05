@@ -2,8 +2,10 @@
  * Golden-master parity baseline for the parsing engine (see docs/adr/0001-native-ts7-engine.md).
  *
  * Captures nomnoml DSL, mermaid DSL and the serialized declaration model for a fixed
- * corpus x settings matrix. The ts-morph engine produced the committed masters; the
- * TS 7.1 native engine must reproduce them:
+ * corpus x settings matrix. The committed masters are the accepted output of the
+ * TS 7.1 native engine (the original ts-morph baseline differed only in reviewed
+ * cosmetic union ordering; see docs/adr/0001-native-ts7-engine.md). Any future
+ * engine change must reproduce them:
  *
  *   - STRUCTURAL parity (names, ids, typeIds, modifiers, optional flags, heritage,
  *     associations, enum items, warnings) is a hard gate.
@@ -104,15 +106,27 @@ function capture(corpus: { name: string; glob: string }, variant: { name: string
   }
 }
 
-/** Strip the cosmetic fields (checker-rendered type strings); everything else is structural. */
+/**
+ * Strip the cosmetic fields (checker-rendered type strings); everything else is structural.
+ * Set-like collections are order-normalized: typeIds is a set of link targets and
+ * memberAssociations a set of edges — checker-internal union ordering must not fail parity.
+ */
 function structural(model: any): any {
   const clone = JSON.parse(JSON.stringify(model));
   for (const decl of clone.declarations) {
     for (const kind of ["classes", "interfaces", "types"]) {
       for (const t of decl[kind] ?? []) {
-        for (const p of t.properties ?? []) delete p.type;
+        for (const p of t.properties ?? []) {
+          delete p.type;
+          p.typeIds = [...(p.typeIds ?? [])].sort();
+        }
         for (const m of t.methods ?? []) delete m.returnType;
       }
+    }
+    if (decl.memberAssociations) {
+      decl.memberAssociations = [...decl.memberAssociations].sort((x: any, y: any) =>
+        JSON.stringify([x.a.typeId, x.b.typeId, x.b.multiplicity, x.inherited ?? x.inerhited])
+          .localeCompare(JSON.stringify([y.a.typeId, y.b.typeId, y.b.multiplicity, y.inherited ?? y.inerhited])));
     }
   }
   return clone;

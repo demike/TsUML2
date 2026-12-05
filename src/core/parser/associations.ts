@@ -1,5 +1,4 @@
 
-import { VariableDeclarationList } from "ts-morph";
 import { TypeAlias, Clazz, Interface, FileDeclaration, MemberAssociation, PropertyDetails, Enum } from "../model";
 
 export function parseAssociations(declarations: FileDeclaration[]) {

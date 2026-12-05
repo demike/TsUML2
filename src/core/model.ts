@@ -1,9 +1,9 @@
-import { ts } from "ts-morph";
+import { ModifierFlags } from "typescript/ast";
 import { relative, resolve, dirname, sep } from "path";
 import { logger } from "./diagnostics";
 
 export interface MemberDetails {
-    modifierFlags: ts.ModifierFlags;
+    modifierFlags: ModifierFlags;
     name: string;
 }
 

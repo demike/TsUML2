@@ -1,4 +1,19 @@
-import * as SimpleAST from "ts-morph";
+import * as path from "path";
+import { globSync } from "fs";
+import { API, TypeFormatFlags, SignatureKind, TypeFlags, ObjectFlags } from "typescript/sync";
+import type { Checker, Program, Project, Type, Symbol as TsSymbol, ObjectType, TypeReference } from "typescript/sync";
+import { SyntaxKind, ModifierFlags } from "typescript/ast";
+import type {
+    SourceFile, ClassDeclaration, InterfaceDeclaration, TypeAliasDeclaration, EnumDeclaration,
+    PropertyDeclaration, PropertySignatureDeclaration, ParameterDeclaration, MethodDeclaration, MethodSignatureDeclaration,
+    GetAccessorDeclaration, SetAccessorDeclaration, TypeLiteralNode, Declaration, Node,
+} from "typescript/ast";
+import {
+    isClassDeclaration, isInterfaceDeclaration, isEnumDeclaration, isTypeAliasDeclaration,
+    isPropertyDeclaration, isPropertySignatureDeclaration, isMethodDeclaration, isMethodSignatureDeclaration,
+    isConstructorDeclaration, isGetAccessorDeclaration, isSetAccessorDeclaration, isTypeLiteralNode, isIntersectionTypeNode,
+} from "typescript/ast/is";
+import { getCombinedModifierFlags } from "typescript/ast/utils";
 import { PropertyDetails, MethodDetails, HeritageClause, HeritageClauseType, Interface, Clazz, Enum, TypeAlias } from "../model";
 import { logger } from "../diagnostics";
 
@@ -17,102 +32,201 @@ function shouldComputePropertyTypeIds(options?: ParserOptions) {
     return options?.memberAssociations === true;
 }
 
-export function getAst(tsConfigPath?: string, sourceFilesPathsGlob?: string) {
-    const ast = new SimpleAST.Project({
-        tsConfigFilePath: tsConfigPath,
-        skipAddingFilesFromTsConfig: !!sourceFilesPathsGlob
-    });
-    if (sourceFilesPathsGlob) {
-        ast.addSourceFilesAtPaths(sourceFilesPathsGlob);
-    }
-    return ast;
+/**
+ * A live native-compiler session. Everything checker-derived must be extracted
+ * into plain values before dispose() (see docs/adr/0001-native-ts7-engine.md).
+ */
+export type ParseEngine = {
+    checker: Checker;
+    program: Program;
+    project: Project;
+    sourceFiles: SourceFile[];
+    dispose(): void;
+};
+
+function expandGlob(glob: string): string[] {
+    return globSync(glob.replace(/\\/g, "/"), { cwd: process.cwd() }).map((f) => path.resolve(f));
 }
 
-export function parseClasses(classDeclaration: SimpleAST.ClassDeclaration, options?: ParserOptions) {
-    
-    const className = getClassOrInterfaceName(classDeclaration) || "undefined";
-    const propertyDeclarations = classDeclaration.getProperties();
-    const methodDeclarations = classDeclaration.getMethods();
-    const ctors = classDeclaration.getConstructors();
+/**
+ * Replaces the former ts-morph `getAst`. Mirrors its semantics:
+ * - with a glob: the glob files are the program roots (tsconfig supplies options only)
+ * - without a glob: the tsconfig's configured project is used
+ */
+export function createEngine(tsConfigPath?: string, sourceFilesPathsGlob?: string): ParseEngine {
+    const api = new API();
+    let snapshot: ReturnType<API["createSnapshot"]> | undefined;
+    try {
+        let program: Program;
+        let project: Project;
+        const globFiles = sourceFilesPathsGlob ? expandGlob(sourceFilesPathsGlob) : undefined;
+
+        if (globFiles) {
+            const compilerOptions = tsConfigPath ? api.parseConfigFile(path.resolve(tsConfigPath)).options : {};
+            snapshot = api.createSnapshot({ createPrograms: [{ rootFiles: globFiles, compilerOptions }] });
+            program = snapshot.operation.createdPrograms![0];
+            project = program.getProject();
+        } else if (tsConfigPath) {
+            const configFileName = path.resolve(tsConfigPath);
+            snapshot = api.createSnapshot({ openProjects: [configFileName] });
+            const configured = snapshot.getConfiguredProject(configFileName);
+            if (!configured) {
+                throw new Error(`could not load tsconfig project: ${configFileName}`);
+            }
+            project = configured;
+            program = configured.program;
+        } else {
+            snapshot = api.createSnapshot({ createPrograms: [{ rootFiles: [], compilerOptions: {} }] });
+            program = snapshot.operation.createdPrograms![0];
+            project = program.getProject();
+        }
+
+        const checker = project.checker;
+        const globSet = globFiles ? new Set(globFiles) : undefined;
+        const sourceFiles: SourceFile[] = [];
+        for (const name of program.getSourceFileNames()) {
+            if (globSet && !globSet.has(path.resolve(name))) {
+                continue;
+            }
+            const file = program.getSourceFile(name);
+            if (!file) {
+                continue;
+            }
+            if (program.isSourceFileDefaultLibrary(file) || program.isSourceFileFromExternalLibrary(file)) {
+                continue;
+            }
+            sourceFiles.push(file);
+        }
+
+        const snap = snapshot;
+        return {
+            checker,
+            program,
+            project,
+            sourceFiles,
+            dispose() {
+                snap.dispose();
+                api.close();
+            },
+        };
+    } catch (err) {
+        snapshot?.dispose();
+        api.close();
+        throw err;
+    }
+}
+
+/** Top-level declarations of a source file, by kind. */
+export function declarationsOf(file: SourceFile) {
+    const stmts = file.statements;
+    return {
+        classes: stmts.filter(isClassDeclaration),
+        interfaces: stmts.filter(isInterfaceDeclaration),
+        enums: stmts.filter(isEnumDeclaration),
+        types: stmts.filter(isTypeAliasDeclaration),
+    };
+}
+
+export function isExportedDeclaration(node: Declaration): boolean {
+    return (getCombinedModifierFlags(node) & ModifierFlags.Export) !== 0;
+}
+
+export function parseClasses(classDeclaration: ClassDeclaration, engine: ParseEngine, options?: ParserOptions) {
+    const { checker } = engine;
+    const className = declarationName(classDeclaration, checker) || "undefined";
+    const members = classDeclaration.members ?? [];
+    const propertyDeclarations = members.filter(isPropertyDeclaration);
+    const methodDeclarations = members.filter(isMethodDeclaration);
+    const ctor = members.find(isConstructorDeclaration);
 
     const sourceFile = classDeclaration.getSourceFile();
-    let id = getTypeIdFromTypeName(sourceFile, className);
+    const id = getTypeIdFromTypeName(sourceFile.fileName, className);
 
     if (!id.length) {
-        logger().warn("missing class id", { className, file: sourceFile.getFilePath() });
+        logger().warn("missing class id", { className, file: sourceFile.fileName });
     }
 
-    let properties = propertyDeclarations.map((p) => parseProperty(p, options)).filter((p) => p !== undefined) as PropertyDetails[];
+    const properties = propertyDeclarations.map((p) => parseProperty(p, engine, options)).filter((p) => p !== undefined) as PropertyDetails[];
 
-    if (ctors && ctors.length) {
+    if (ctor) {
         //find the properties declared by using a modifier before a constructor paramter
-        const ctorProperties =
-            ctors[0].getParameters().map(param => {
-                if(!param.getModifiers().length) {
-                    return undefined; 
+        const ctorProperties = ctor.parameters
+            .map((param) => {
+                if (!param.modifiers?.length) {
+                    return undefined;
                 }
-                return parseProperty(param, options);
-            }).filter(p => p !== undefined) as PropertyDetails[];
+                return parseProperty(param, engine, options);
+            })
+            .filter((p) => p !== undefined) as PropertyDetails[];
         properties.push(...ctorProperties);
     }
 
-    // get/set accessors are not part of getProperties()/getMethods(); represent them as properties
-    properties.push(...parseAccessors(classDeclaration.getGetAccessors(), classDeclaration.getSetAccessors(), options));
+    // get/set accessors are not part of the property/method members; represent them as properties
+    properties.push(...parseAccessors(members.filter(isGetAccessorDeclaration), members.filter(isSetAccessorDeclaration), engine, options));
 
-    const methods = methodDeclarations.map(parseMethod).filter((p) => p !== undefined) as MethodDetails[];
+    const methods = methodDeclarations.map((m) => parseMethod(m, engine)).filter((p) => p !== undefined) as MethodDetails[];
 
-    return new Clazz({ name: className, properties, methods, id, heritageClauses: parseClassHeritageClauses(classDeclaration, options), sourceFilePath: sourceFile.getFilePath() });
+    return new Clazz({
+        name: className, properties, methods, id,
+        heritageClauses: parseClassHeritageClauses(classDeclaration, engine, options),
+        sourceFilePath: sourceFile.fileName,
+    });
 }
 
-export function parseInterfaces(interfaceDeclaration: SimpleAST.InterfaceDeclaration, options?: ParserOptions) {
-
-    const interfaceName = getClassOrInterfaceName(interfaceDeclaration) || 'undefined';
-    const propertyDeclarations = interfaceDeclaration.getProperties();
-    const methodDeclarations = interfaceDeclaration.getMethods();
+export function parseInterfaces(interfaceDeclaration: InterfaceDeclaration, engine: ParseEngine, options?: ParserOptions) {
+    const { checker } = engine;
+    const interfaceName = declarationName(interfaceDeclaration, checker) || "undefined";
+    const members = interfaceDeclaration.members ?? [];
+    const propertyDeclarations = members.filter(isPropertySignatureDeclaration);
+    const methodDeclarations = members.filter(isMethodSignatureDeclaration);
 
     const sourceFile = interfaceDeclaration.getSourceFile();
-    let id = getTypeIdFromTypeName(sourceFile, interfaceName);
+    const id = getTypeIdFromTypeName(sourceFile.fileName, interfaceName);
     if (!id.length) {
-        logger().warn("missing interface id", { interfaceName, file: sourceFile.getFilePath() });
+        logger().warn("missing interface id", { interfaceName, file: sourceFile.fileName });
     }
 
+    const properties = propertyDeclarations.map((p) => parseProperty(p, engine, options)).filter((p) => p !== undefined) as PropertyDetails[];
+    const methods = methodDeclarations.map((m) => parseMethod(m, engine)).filter((p) => p !== undefined) as MethodDetails[];
 
-    const properties = propertyDeclarations.map((p) => parseProperty(p, options)).filter((p) => p !== undefined) as PropertyDetails[];
-    const methods = methodDeclarations.map(parseMethod).filter((p) => p !== undefined) as MethodDetails[];
-  
-    return new Interface({ name: interfaceName, properties, methods, id, heritageClauses: parseInterfaceHeritageClauses(interfaceDeclaration, options), sourceFilePath: sourceFile.getFilePath() });
+    return new Interface({
+        name: interfaceName, properties, methods, id,
+        heritageClauses: parseInterfaceHeritageClauses(interfaceDeclaration, engine, options),
+        sourceFilePath: sourceFile.fileName,
+    });
 }
 
-export function parseTypes(typeDeclaration: SimpleAST.TypeAliasDeclaration, options?: ParserOptions) {
+export function parseTypes(typeDeclaration: TypeAliasDeclaration, engine: ParseEngine, options?: ParserOptions) {
+    const { checker } = engine;
+    const name = declarationName(typeDeclaration, checker) || "undefined";
+    const typeNode = typeDeclaration.type;
 
-    const name = getClassOrInterfaceName(typeDeclaration) || 'undefined';
-    const t = typeDeclaration.getType();
-    const typeNode = typeDeclaration.getTypeNode();
+    const propertyDeclarations: PropertySignatureDeclaration[] = [];
+    const methodDeclarations: MethodSignatureDeclaration[] = [];
+    const heritageClauses: HeritageClause[] = [];
+    let literalNode: TypeLiteralNode | undefined;
 
-    let propertyDeclarations: SimpleAST.PropertySignature[] = [];
-    let methodDeclarations: SimpleAST.MethodSignature[] = [];
-    let heritageClauses: HeritageClause[] = [];
-
-    if(typeNode instanceof SimpleAST.TypeLiteralNode) {
-        propertyDeclarations = typeNode.getProperties();
-        methodDeclarations = typeNode.getMethods();
-    } else if (typeNode instanceof SimpleAST.IntersectionTypeNode) {
+    if (isTypeLiteralNode(typeNode)) {
+        literalNode = typeNode;
+        propertyDeclarations.push(...(typeNode.members ?? []).filter(isPropertySignatureDeclaration));
+        methodDeclarations.push(...(typeNode.members ?? []).filter(isMethodSignatureDeclaration));
+    } else if (isIntersectionTypeNode(typeNode)) {
         // An intersection like `Type1 & { propB: string }`: collect the members of
         // the literal constituents and draw a relationship to each named constituent.
         const includeTypeIds = options?.memberAssociations === true;
-        const classTypeId = includeTypeIds ? (getFullyQualifiedNameNormalized(typeDeclaration.getSymbol()) ?? "") : "";
-        for (const constituent of typeNode.getTypeNodes()) {
-            if (constituent instanceof SimpleAST.TypeLiteralNode) {
-                propertyDeclarations.push(...constituent.getProperties());
-                methodDeclarations.push(...constituent.getMethods());
+        const classTypeId = includeTypeIds ? (getFullyQualifiedNameNormalized(checker.getSymbolOfDeclaration(typeDeclaration), engine) ?? "") : "";
+        for (const constituent of typeNode.types) {
+            if (isTypeLiteralNode(constituent)) {
+                propertyDeclarations.push(...(constituent.members ?? []).filter(isPropertySignatureDeclaration));
+                methodDeclarations.push(...(constituent.members ?? []).filter(isMethodSignatureDeclaration));
             } else {
-                const constituentType = constituent.getType();
-                const constituentName = getClassOrInterfaceName(constituentType);
+                const constituentType = checker.getTypeAtLocation(constituent);
+                const constituentName = typeDisplayName(constituentType, engine);
                 if (constituentName) {
                     heritageClauses.push({
                         clause: constituentName,
                         clauseTypeId: includeTypeIds
-                            ? (getFullyQualifiedNameNormalized(constituentType.getAliasSymbol() ?? constituentType.getSymbol()) ?? "")
+                            ? (getFullyQualifiedNameNormalized(constituentType.getAliasSymbol() ?? constituentType.getSymbol(), engine) ?? "")
                             : "",
                         className: name,
                         classTypeId,
@@ -123,53 +237,62 @@ export function parseTypes(typeDeclaration: SimpleAST.TypeAliasDeclaration, opti
         }
     } else {
         // no structured type --> lets skip that (for now)
-        return; 
+        return;
     }
-    
+
     const sourceFile = typeDeclaration.getSourceFile();
-    let id = getTypeIdFromTypeName(sourceFile,name);
+    const id = getTypeIdFromTypeName(sourceFile.fileName, name);
 
     if (!id.length) {
-        logger().warn("missing type id", { name, file: sourceFile.getFilePath() });
+        logger().warn("missing type id", { name, file: sourceFile.fileName });
     }
 
-    const properties = propertyDeclarations.map((p) => parseProperty(p, options)).filter((p) => p !== undefined) as PropertyDetails[];
-    const methods = methodDeclarations.map(parseMethod).filter((p) => p !== undefined) as MethodDetails[];
+    const properties = propertyDeclarations.map((p) => parseProperty(p, engine, options)).filter((p) => p !== undefined) as PropertyDetails[];
+    const methods = methodDeclarations.map((m) => parseMethod(m, engine)).filter((p) => p !== undefined) as MethodDetails[];
 
-    if (typeNode instanceof SimpleAST.TypeLiteralNode) {
-        properties.push(...parseAccessors(typeNode.getGetAccessors(), typeNode.getSetAccessors(), options));
+    if (literalNode) {
+        const literalMembers = literalNode.members ?? [];
+        properties.push(...parseAccessors(literalMembers.filter(isGetAccessorDeclaration), literalMembers.filter(isSetAccessorDeclaration), engine, options));
     }
 
-    return new TypeAlias({ name, id, methods, properties, heritageClauses, sourceFilePath: sourceFile.getFilePath() });
-    
+    return new TypeAlias({ name, id, methods, properties, heritageClauses, sourceFilePath: sourceFile.fileName });
 }
 
 const optParameterEnding = " | undefined";
+
+function hasQuestionToken(decl: Node): boolean {
+    const d = decl as unknown as { postfixToken?: { kind: number }; questionToken?: { kind: number } };
+    const token = d.postfixToken ?? d.questionToken;
+    return token?.kind === SyntaxKind.QuestionToken;
+}
+
 function parseProperty(
-    propertyDeclaration: SimpleAST.PropertyDeclaration | SimpleAST.PropertySignature | SimpleAST.ParameterDeclaration,
+    propertyDeclaration: PropertyDeclaration | PropertySignatureDeclaration | ParameterDeclaration,
+    engine: ParseEngine,
     options?: ParserOptions,
-) : PropertyDetails | undefined {
-    const sym = propertyDeclaration.getSymbol();
-    
+): PropertyDetails | undefined {
+    const { checker } = engine;
+    const sym = checker.getSymbolOfDeclaration(propertyDeclaration);
+
     if (sym) {
         const includeTypeString = shouldComputePropertyTypeString(options);
         const includeTypeIds = shouldComputePropertyTypeIds(options);
+        const type = checker.getTypeOfSymbolAtLocation(sym, propertyDeclaration);
 
-        const prop = {            
-            modifierFlags: propertyDeclaration.getCombinedModifierFlags(),
-            name: sym.getName(),
-            type: includeTypeString ? getPropertyTypeName(sym) : undefined,
-            typeIds: includeTypeIds ? getTypeIdsFromSymbol(sym) : [],
-            optional: propertyDeclaration.hasQuestionToken(),
-        }
+        const prop = {
+            modifierFlags: getCombinedModifierFlags(propertyDeclaration),
+            name: sym.name,
+            type: includeTypeString ? getTypeAsString(type, engine) : undefined,
+            typeIds: includeTypeIds ? getTypeIdsFromType(type, engine) : [],
+            optional: hasQuestionToken(propertyDeclaration),
+        };
 
-        if(prop.optional && prop.type && prop.type.endsWith(optParameterEnding)) {
+        if (prop.optional && prop.type && prop.type.endsWith(optParameterEnding)) {
             // in case of an optional property like myprop?: number --> remove the "| undefined" from the resulting "number | undefined"
             prop.type = prop.type.slice(0, prop.type.length - optParameterEnding.length);
         }
         return prop;
     }
-
 }
 
 /**
@@ -179,48 +302,52 @@ function parseProperty(
  * the pair is shown as a single property.
  */
 function parseAccessors(
-    getAccessors: SimpleAST.GetAccessorDeclaration[],
-    setAccessors: SimpleAST.SetAccessorDeclaration[],
+    getAccessors: GetAccessorDeclaration[],
+    setAccessors: SetAccessorDeclaration[],
+    engine: ParseEngine,
     options?: ParserOptions,
 ): PropertyDetails[] {
+    const { checker } = engine;
     const includeTypeString = shouldComputePropertyTypeString(options);
     const includeTypeIds = shouldComputePropertyTypeIds(options);
     const properties: PropertyDetails[] = [];
     const seen = new Set<string>();
 
     for (const acc of getAccessors) {
-        const sym = acc.getSymbol();
+        const sym = checker.getSymbolOfDeclaration(acc);
         if (!sym) {
             continue;
         }
-        const name = sym.getName();
+        const name = sym.name;
         seen.add(name);
-        const type = acc.getReturnType();
+        // a getter symbol's type IS its return type (it has no call signatures)
+        const type = checker.getTypeOfSymbolAtLocation(sym, acc);
         properties.push({
-            modifierFlags: acc.getCombinedModifierFlags(),
+            modifierFlags: getCombinedModifierFlags(acc),
             name,
-            type: includeTypeString ? getTypeAsString(type) : undefined,
-            typeIds: includeTypeIds ? getTypeIdsFromType(type) : [],
+            type: includeTypeString ? getTypeAsString(type, engine) : undefined,
+            typeIds: includeTypeIds ? getTypeIdsFromType(type, engine) : [],
             optional: false,
         });
     }
 
     for (const acc of setAccessors) {
-        const sym = acc.getSymbol();
+        const sym = checker.getSymbolOfDeclaration(acc);
         if (!sym) {
             continue;
         }
-        const name = sym.getName();
+        const name = sym.name;
         if (seen.has(name)) {
             continue; // already represented by its getter
         }
         seen.add(name);
-        const type = acc.getParameters()[0]?.getType();
+        const param = acc.parameters[0];
+        const type = param ? checker.getTypeOfSymbolAtLocation(checker.getSymbolOfDeclaration(param), param) : undefined;
         properties.push({
-            modifierFlags: acc.getCombinedModifierFlags(),
+            modifierFlags: getCombinedModifierFlags(acc),
             name,
-            type: includeTypeString ? getTypeAsString(type) : undefined,
-            typeIds: includeTypeIds ? getTypeIdsFromType(type) : [],
+            type: includeTypeString ? getTypeAsString(type, engine) : undefined,
+            typeIds: includeTypeIds ? getTypeIdsFromType(type, engine) : [],
             optional: false,
         });
     }
@@ -228,110 +355,130 @@ function parseAccessors(
     return properties;
 }
 
-function parseMethod(methodDeclaration: SimpleAST.MethodDeclaration | SimpleAST.MethodSignature) : MethodDetails | undefined{
-    const sym = methodDeclaration.getSymbol();
+function getSignatureReturnType(decl: MethodDeclaration | MethodSignatureDeclaration | GetAccessorDeclaration, engine: ParseEngine): Type | undefined {
+    const { checker } = engine;
+    const sym = checker.getSymbolOfDeclaration(decl);
+    const type = checker.getTypeOfSymbolAtLocation(sym, decl);
+    const signatures = checker.getSignaturesOfType(type, SignatureKind.Call);
+    return signatures.length ? checker.getReturnTypeOfSignature(signatures[0]) : undefined;
+}
+
+function parseMethod(methodDeclaration: MethodDeclaration | MethodSignatureDeclaration, engine: ParseEngine): MethodDetails | undefined {
+    const { checker } = engine;
+    const sym = checker.getSymbolOfDeclaration(methodDeclaration);
     if (sym) {
         return {
-            modifierFlags: methodDeclaration.getCombinedModifierFlags(),
-            name: sym.getName(),
-            returnType: getMethodReturnTypeName(methodDeclaration),
-        }
+            modifierFlags: getCombinedModifierFlags(methodDeclaration),
+            name: sym.name,
+            returnType: getTypeAsString(getSignatureReturnType(methodDeclaration, engine), engine),
+        };
     }
 }
 
-export function parseEnum(enumDeclaration: SimpleAST.EnumDeclaration) {
-    const enumName = enumDeclaration.getSymbol()!.getName();
+export function parseEnum(enumDeclaration: EnumDeclaration, engine: ParseEngine) {
+    const { checker } = engine;
+    const enumName = checker.getSymbolOfDeclaration(enumDeclaration).name;
 
     const sourceFile = enumDeclaration.getSourceFile();
-    let id = getTypeIdFromTypeName(sourceFile, enumName);
+    const id = getTypeIdFromTypeName(sourceFile.fileName, enumName);
     if (!id.length) {
-        logger().warn("missing enum id", { enumName, file: sourceFile.getFilePath() });
+        logger().warn("missing enum id", { enumName, file: sourceFile.fileName });
     }
 
-    let enumItems: string[] = []
+    const enumItems = (enumDeclaration.members ?? []).map((mem) => (mem.name as { text?: string }).text ?? mem.name.getText());
 
-    enumDeclaration.getMembers().forEach(mem => enumItems.push(mem.getName()))
-
-    return new Enum({ name: enumName, id, enumItems, sourceFilePath: sourceFile.getFilePath() });
+    return new Enum({ name: enumName, id, enumItems, sourceFilePath: sourceFile.fileName });
 }
 
-export function parseClassHeritageClauses(classDeclaration: SimpleAST.ClassDeclaration, options?: ParserOptions) {
-
-    const className = getClassOrInterfaceName(classDeclaration);
+export function parseClassHeritageClauses(classDeclaration: ClassDeclaration, engine: ParseEngine, options?: ParserOptions) {
+    const { checker } = engine;
+    const className = declarationName(classDeclaration, checker);
     const includeTypeIds = options?.memberAssociations === true;
-    const classTypeId = includeTypeIds ? (getFullyQualifiedNameNormalized(classDeclaration.getSymbol()) ?? "") : "";
-    const baseClass =  classDeclaration.getBaseClass();
-    const interfaces = classDeclaration.getImplements();
- 
-    
-    let heritageClauses: HeritageClause[] = [];
+    const classTypeId = includeTypeIds ? (getFullyQualifiedNameNormalized(checker.getSymbolOfDeclaration(classDeclaration), engine) ?? "") : "";
 
-    if(!className) {
+    const heritageClauses: HeritageClause[] = [];
+
+    if (!className) {
         return heritageClauses;
     }
 
-    if (className && baseClass) {
-        const baseClassName = getClassOrInterfaceName(baseClass);
-        if(baseClassName) {
-            heritageClauses.push({
+    for (const clause of classDeclaration.heritageClauses ?? []) {
+        if (clause.token === SyntaxKind.ExtendsKeyword) {
+            // the base class: resolve to its declaration so the name carries the
+            // base's own type parameters (matches the former getBaseClass() behavior)
+            const expr = clause.types[0];
+            if (!expr) {
+                continue;
+            }
+            const baseType = checker.getTypeAtLocation(expr);
+            const baseDecl = resolveDeclaration(baseType.getSymbol()?.declarations?.[0], engine);
+            if (baseDecl && isClassDeclaration(baseDecl)) {
+                const baseClassName = declarationName(baseDecl, checker);
+                if (baseClassName) {
+                    heritageClauses.push({
                         clause: baseClassName,
-                        clauseTypeId: includeTypeIds ? (getFullyQualifiedNameNormalized(baseClass.getSymbol()) ?? "") : "",
+                        clauseTypeId: includeTypeIds ? (getFullyQualifiedNameNormalized(checker.getSymbolOfDeclaration(baseDecl), engine) ?? "") : "",
                         className,
                         classTypeId,
-                        type: HeritageClauseType.Extends
-            });
+                        type: HeritageClauseType.Extends,
+                    });
+                }
+            }
+        } else {
+            // the implemented interfaces: name as written (incl. type arguments)
+            for (const expr of clause.types) {
+                const ifName = expr.getText();
+                if (!ifName) {
+                    continue;
+                }
+                const nameNode = (expr as unknown as { typeName?: Node; expression?: Node }).typeName
+                    ?? (expr as unknown as { expression?: Node }).expression;
+                const sym = nameNode ? checker.getSymbolAtLocation(nameNode) : undefined;
+                heritageClauses.push({
+                    clause: ifName,
+                    clauseTypeId: includeTypeIds ? (getFullyQualifiedNameNormalized(sym, engine) ?? "") : "",
+                    className,
+                    classTypeId,
+                    type: HeritageClauseType.Implements,
+                });
+            }
         }
     }
-
-    // the implemented interfaces
-    interfaces.forEach(interf => {
-        const ifName = getClassOrInterfaceName(interf);
-        if (!ifName) {
-            return;
-        }
-
-        heritageClauses.push({
-            clause: ifName,
-            clauseTypeId: includeTypeIds
-                ? (getFullyQualifiedNameNormalized(interf.getExpression().getSymbol()) ?? "")
-                : "",
-            className,
-            classTypeId,
-            type: HeritageClauseType.Implements
-        });
-    })
 
     return heritageClauses;
 }
 
-export function parseInterfaceHeritageClauses(interfaceDeclaration: SimpleAST.InterfaceDeclaration, options?: ParserOptions) {
-
-    const ifName = getClassOrInterfaceName(interfaceDeclaration);
+export function parseInterfaceHeritageClauses(interfaceDeclaration: InterfaceDeclaration, engine: ParseEngine, options?: ParserOptions) {
+    const { checker } = engine;
+    const ifName = declarationName(interfaceDeclaration, checker);
     const includeTypeIds = options?.memberAssociations === true;
-    const classTypeId = includeTypeIds ? (getFullyQualifiedNameNormalized(interfaceDeclaration.getSymbol()) ?? "") : "";
-    const baseDeclarations =  interfaceDeclaration.getBaseDeclarations();
+    const classTypeId = includeTypeIds ? (getFullyQualifiedNameNormalized(checker.getSymbolOfDeclaration(interfaceDeclaration), engine) ?? "") : "";
 
-    let heritageClauses: HeritageClause[] = [];
+    const heritageClauses: HeritageClause[] = [];
 
-    if(!ifName) {
+    if (!ifName) {
         return heritageClauses;
     }
 
-    if (baseDeclarations) {
-        baseDeclarations.forEach(bd => {
-            const bdName = getClassOrInterfaceName(bd);
+    for (const clause of interfaceDeclaration.heritageClauses ?? []) {
+        for (const expr of clause.types) {
+            // resolve through the checker to the base declaration (former getBaseDeclarations())
+            const baseType = checker.getTypeAtLocation(expr);
+            const baseSym = baseType.getSymbol();
+            const baseDecl = resolveDeclaration(baseSym?.declarations?.[0], engine);
+            const bdName = baseDecl && (isInterfaceDeclaration(baseDecl) || isClassDeclaration(baseDecl))
+                ? declarationName(baseDecl, checker)
+                : undefined;
             if (bdName) {
-                heritageClauses.push(
-                    {
-                        clause: bdName,
-                        clauseTypeId: includeTypeIds ? (getFullyQualifiedNameNormalized(bd.getSymbol()) ?? "") : "",
-                        className: ifName,
-                        classTypeId,
-                        type: HeritageClauseType.Implements
-                    }
-                );
+                heritageClauses.push({
+                    clause: bdName,
+                    clauseTypeId: includeTypeIds ? (getFullyQualifiedNameNormalized(baseSym, engine) ?? "") : "",
+                    className: ifName,
+                    classTypeId,
+                    type: HeritageClauseType.Implements,
+                });
             }
-        });
+        }
     }
 
     return heritageClauses;
@@ -340,152 +487,142 @@ export function parseInterfaceHeritageClauses(interfaceDeclaration: SimpleAST.In
 
 // utility functions
 
-function getPropertyTypeName(propertySymbol: SimpleAST.Symbol) {  
-    const t = propertySymbol.getValueDeclaration()?.getType();
-    if (!t) {
-        return undefined;
-    }
-    return getTypeAsString(t);
-}
-
-function getMethodReturnTypeName(method: SimpleAST.MethodSignature | SimpleAST.MethodDeclaration) {
-    return getTypeAsString(method.getReturnType());
-}
-
-function getTypeAsString(type?: SimpleAST.Type<SimpleAST.ts.Type>): string | undefined {
-    if(!type) {
+function getTypeAsString(type: Type | undefined, engine: ParseEngine): string | undefined {
+    if (!type) {
         return undefined;
     }
 
     // might be a combination of types  MyType | undefined
-    // getText and remove the import("abc.def.ts"). parts
-    let name = type?.getText(undefined, SimpleAST.TypeFormatFlags.NoTypeReduction /* resolve 'default' to the actual type */);
-    return name.replace(/import\([\d\D]*?\)\./g,''); //  TODO: potentially unnecessary
+    // render and remove the import("abc.def.ts"). parts
+    const name = engine.checker.typeToString(type, undefined, TypeFormatFlags.NoTypeReduction);
+    return name.replace(/import\([\d\D]*?\)\./g, ""); //  TODO: potentially unnecessary
 }
 
-/**
- * return an array of type ids (array because of union / intersection)
- * @param symbol returns undefined if simple type number ...
- */
-function getTypeIdsFromSymbol(symbol: SimpleAST.Symbol) : string[] {
-    
-    let valueDecl = symbol.getValueDeclaration();
-    if (!valueDecl) {
-        return [];
-    }
-    let type = valueDecl.getType();
-    return getTypeIdsFromType(type);
-
-}
-
-function getTypeIdsFromType(t?: SimpleAST.Type<SimpleAST.ts.Type>): string[] {
+function getTypeIdsFromType(t: Type | undefined, engine: ParseEngine): string[] {
     if (!t) {
         return [];
     }
+    const { checker } = engine;
 
-    let ids: (string|undefined)[] = [];
+    let ids: (string | undefined)[] = [];
 
-    if(t.isClassOrInterface()) {
-        ids.push(getFullyQualifiedNameNormalized(t.getSymbol()));
-    } else if (t.isEnum()) {
-        ids.push(getFullyQualifiedNameNormalized(t.getSymbol()));    
-    } else if (t.isUnionOrIntersection()) {
-        ids = [...(t.getUnionTypes()), ...(t.getIntersectionTypes())].map(getTypeIdsFromType).flat();
-       // throw new Error("not implemented");
-    } else if (t.isArray()) {
-        return getTypeIdsFromType(t.getTypeArguments()[0]);
-       // throw new Error("not implemented");
-    } else if (t.isAnonymous()) {
+    if (t.isClassOrInterface()) {
+        ids.push(getFullyQualifiedNameNormalized(t.getSymbol(), engine));
+    } else if (t.flags & TypeFlags.EnumLike) {
+        ids.push(getFullyQualifiedNameNormalized(t.getSymbol(), engine));
+    } else if (t.isUnionType() || t.isIntersectionType()) {
+        ids = t.getTypes().map((constituent) => getTypeIdsFromType(constituent, engine)).flat();
+    } else if (checker.isArrayType(t)) {
+        return getTypeIdsFromType(checker.getTypeArguments(t as TypeReference)[0], engine);
+    } else if ((t as ObjectType).objectFlags & ObjectFlags.Anonymous) {
         // an anonymous type
-        ids.push(getFullyQualifiedNameNormalized(t.getAliasSymbol()));
+        ids.push(getFullyQualifiedNameNormalized(t.getAliasSymbol(), engine));
     } else if (t.isTypeParameter()) {
         return [];
-        // throw new Error("not implemented");
     } else {
-        if((t as any).getSymbol) {
-            ids.push(getFullyQualifiedNameNormalized((t as SimpleAST.Type<SimpleAST.ts.Type>).getSymbol()));
+        const sym = t.getSymbol();
+        if (sym) {
+            ids.push(getFullyQualifiedNameNormalized(sym, engine));
         }
     }
 
-    return ids.filter(id => id !== undefined) as string[] ;
+    return ids.filter((id) => id !== undefined) as string[];
 }
 
-function getClassOrInterfaceName(classOrIf: SimpleAST.ClassDeclaration | SimpleAST.InterfaceDeclaration | SimpleAST.TypeAliasDeclaration | SimpleAST.ExpressionWithTypeArguments | SimpleAST.Type) {
+/** Name of a class/interface/type-alias declaration, including its type parameters. */
+function declarationName(decl: ClassDeclaration | InterfaceDeclaration | TypeAliasDeclaration, checker: Checker): string | undefined {
     try {
-        let name: string | undefined;
-        let generics: string[] = [];
-        if (classOrIf instanceof SimpleAST.ExpressionWithTypeArguments) {
-            return classOrIf.getText();
-        }
-
-        if (classOrIf instanceof SimpleAST.Type) {
-            name = classOrIf.getSymbol()?.getName();
-            if(name === "__type" || name === undefined) {
-                name = classOrIf.getAliasSymbol()!.getName();
-            } else if(name === 'default') {
-                const decl = classOrIf.getSymbol()?.getDeclarations()[0];
-                if(decl && SimpleAST.Node.isInterfaceDeclaration( decl) || SimpleAST.Node.isClassDeclaration(decl)) {
-                    name = decl.getName() ?? name;
-                }
-            }
-            generics = classOrIf.getTypeArguments().map(arg => arg.getSymbol()!.getName());
-        } else {
-            //interface or class declaration or TypeAliasDeclaration
-            if(!classOrIf.getTypeParameters) {
-                return undefined; // some weird thing with mapped types i.e: Partial (TODO: investigate this further)
-            }
-            
-            name = classOrIf.getName() ?? /* should not happen */classOrIf.getSymbol()!.getName();
-            generics= classOrIf.getTypeParameters().map((param) => param.getName()); 
-        }
-        
-    
-        
-        if (generics && generics.length) {
+        let name = decl.name?.text ?? checker.getSymbolOfDeclaration(decl).name;
+        const generics = (decl.typeParameters ?? []).map((param) => param.name.text);
+        if (generics.length) {
             name += "<" + generics.join(",") + ">";
         }
-
         return name;
-    } catch(err) {
+    } catch (err) {
         logger().warn("Failed to compute class/interface name", { err });
         return undefined;
     }
 }
 
+/** Name of a checker type, including its type arguments (former getClassOrInterfaceName Type path). */
+function typeDisplayName(t: Type, engine: ParseEngine): string | undefined {
+    try {
+        const { checker } = engine;
+        let name = t.getSymbol()?.name;
+        if (name === "__type" || name === undefined) {
+            const alias = t.getAliasSymbol();
+            if (!alias) {
+                throw new Error("no alias symbol for anonymous type");
+            }
+            name = alias.name;
+        } else if (name === "default") {
+            const decl = resolveDeclaration(t.getSymbol()?.declarations?.[0], engine);
+            if (decl && (isInterfaceDeclaration(decl) || isClassDeclaration(decl))) {
+                name = decl.name?.text ?? name;
+            }
+        }
+        const generics = ((t as ObjectType).objectFlags & ObjectFlags.Reference)
+            ? checker.getTypeArguments(t as TypeReference).map((arg) => {
+                const sym = arg.getSymbol();
+                if (!sym) {
+                    throw new Error("type argument without symbol");
+                }
+                return sym.name;
+            })
+            : [];
+        if (generics.length) {
+            name += "<" + generics.join(",") + ">";
+        }
+        return name;
+    } catch (err) {
+        logger().warn("Failed to compute class/interface name", { err });
+        return undefined;
+    }
+}
+
+/** Symbol declaration refs may be opaque handles; resolve them against the live project. */
+function resolveDeclaration(handle: unknown, engine: ParseEngine): Declaration | undefined {
+    if (!handle) {
+        return undefined;
+    }
+    const h = handle as { resolve?: (project: Project) => Declaration };
+    return typeof h.resolve === "function" ? h.resolve(engine.project) : (handle as Declaration);
+}
 
 /**
  * Returns a unique id for a type composed of the source file and the type name
- * in case the typeName is already a unique one that already starts with the source file. 
- * 
+ * in case the typeName is already a unique one that already starts with the source file.
+ *
  * The output corresponds to getFullyQualifiedName() calls on exported types/interfaces/classes/enums
- * @param sourceFile 
- * @param typeName   name of the class, interface, type, enum ...
  */
-function getTypeIdFromTypeName(sourceFile: SimpleAST.SourceFile, typeName: string ) {
-    if(typeName.startsWith('"')) {
+function getTypeIdFromTypeName(fileName: string, typeName: string) {
+    if (typeName.startsWith('"')) {
         //it is already a unique id starting with the source file
         return typeName;
     }
     // IDs are used for linking and association mapping. Symbols' fully-qualified names
     // typically do not include generic parameters, so strip them to keep IDs stable.
     const normalizedTypeName = typeName.replace(/<.*>$/, "");
-    return `"${sourceFile.getDirectoryPath()}/${sourceFile.getBaseNameWithoutExtension()}".${normalizedTypeName}`;
+    const normalizedFileName = fileName.replace(/\\/g, "/");
+    const dir = path.dirname(normalizedFileName);
+    const base = path.basename(normalizedFileName, path.extname(normalizedFileName));
+    return `"${dir}/${base}".${normalizedTypeName}`;
 }
-
 
 /**
  * normalize the fully qualified name of a symbol to include the module path also for non-exported symbols
- * @param symbol 
  */
-function getFullyQualifiedNameNormalized(symbol?: SimpleAST.Symbol) { 
-    if(!symbol) {
+function getFullyQualifiedNameNormalized(symbol: TsSymbol | undefined, engine: ParseEngine) {
+    if (!symbol) {
         return;
     }
-    let fullyQualifiedName = symbol.getFullyQualifiedName();
+    let fullyQualifiedName = engine.checker.getFullyQualifiedName(symbol);
     if (!fullyQualifiedName.startsWith('"')) {
-        const file = symbol.getDeclarations()[0].getSourceFile();
-        fullyQualifiedName = getTypeIdFromTypeName(file,fullyQualifiedName);
+        const decl = resolveDeclaration(symbol.declarations?.[0], engine);
+        const file = decl?.getSourceFile();
+        if (file) {
+            fullyQualifiedName = getTypeIdFromTypeName(file.fileName, fullyQualifiedName);
+        }
     }
     return fullyQualifiedName;
 }
-

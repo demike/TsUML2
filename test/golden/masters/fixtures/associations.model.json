@@ -21,10 +21,10 @@
               "modifierFlags": 0,
               "name": "founder",
               "optional": false,
-              "type": "Person | Circle",
+              "type": "Circle | Person",
               "typeIds": [
-                "\"<root>/test/golden/fixtures/shapes\".Person",
-                "\"<root>/test/golden/fixtures/shapes\".Circle"
+                "\"<root>/test/golden/fixtures/shapes\".Circle",
+                "\"<root>/test/golden/fixtures/shapes\".Person"
               ]
             }
           ],
@@ -51,10 +51,10 @@
               "modifierFlags": 0,
               "name": "unionProp",
               "optional": false,
-              "type": "Named | Aged",
+              "type": "Aged | Named",
               "typeIds": [
-                "\"<root>/test/golden/fixtures/shapes\".Named",
-                "\"<root>/test/golden/fixtures/shapes\".Aged"
+                "\"<root>/test/golden/fixtures/shapes\".Aged",
+                "\"<root>/test/golden/fixtures/shapes\".Named"
               ]
             },
             {
@@ -73,18 +73,18 @@
               "optional": false,
               "type": "NamedOrAged",
               "typeIds": [
-                "\"<root>/test/golden/fixtures/shapes\".Named",
-                "\"<root>/test/golden/fixtures/shapes\".Aged"
+                "\"<root>/test/golden/fixtures/shapes\".Aged",
+                "\"<root>/test/golden/fixtures/shapes\".Named"
               ]
             },
             {
               "modifierFlags": 0,
               "name": "arrayOfUnion",
               "optional": false,
-              "type": "(Named | Circle)[]",
+              "type": "(Circle | Named)[]",
               "typeIds": [
-                "\"<root>/test/golden/fixtures/shapes\".Named",
-                "\"<root>/test/golden/fixtures/shapes\".Circle"
+                "\"<root>/test/golden/fixtures/shapes\".Circle",
+                "\"<root>/test/golden/fixtures/shapes\".Named"
               ]
             },
             {
@@ -100,7 +100,7 @@
               "modifierFlags": 0,
               "name": "colorOrShape",
               "optional": false,
-              "type": "Color | Shape",
+              "type": "Shape | Color",
               "typeIds": [
                 "\"<root>/test/golden/fixtures/shapes\".Color.Red",
                 "\"<root>/test/golden/fixtures/shapes\".Color.Green",
@@ -268,8 +268,8 @@
           },
           "associationType": 0,
           "b": {
-            "name": "Person",
-            "typeId": "\"<root>/test/golden/fixtures/shapes\".Person"
+            "name": "Circle",
+            "typeId": "\"<root>/test/golden/fixtures/shapes\".Circle"
           },
           "inherited": false
         },
@@ -280,20 +280,8 @@
           },
           "associationType": 0,
           "b": {
-            "name": "Circle",
-            "typeId": "\"<root>/test/golden/fixtures/shapes\".Circle"
-          },
-          "inherited": false
-        },
-        {
-          "a": {
-            "name": "Gallery",
-            "typeId": "\"<root>/test/golden/fixtures/composites\".Gallery"
-          },
-          "associationType": 0,
-          "b": {
-            "name": "Named",
-            "typeId": "\"<root>/test/golden/fixtures/shapes\".Named"
+            "name": "Person",
+            "typeId": "\"<root>/test/golden/fixtures/shapes\".Person"
           },
           "inherited": false
         },
@@ -328,18 +316,6 @@
           },
           "associationType": 0,
           "b": {
-            "name": "Aged",
-            "typeId": "\"<root>/test/golden/fixtures/shapes\".Aged"
-          },
-          "inherited": false
-        },
-        {
-          "a": {
-            "name": "Gallery",
-            "typeId": "\"<root>/test/golden/fixtures/composites\".Gallery"
-          },
-          "associationType": 0,
-          "b": {
             "name": "Named",
             "typeId": "\"<root>/test/golden/fixtures/shapes\".Named"
           },
@@ -364,7 +340,18 @@
           },
           "associationType": 0,
           "b": {
-            "multiplicity": "0..*",
+            "name": "Aged",
+            "typeId": "\"<root>/test/golden/fixtures/shapes\".Aged"
+          },
+          "inherited": false
+        },
+        {
+          "a": {
+            "name": "Gallery",
+            "typeId": "\"<root>/test/golden/fixtures/composites\".Gallery"
+          },
+          "associationType": 0,
+          "b": {
             "name": "Named",
             "typeId": "\"<root>/test/golden/fixtures/shapes\".Named"
           },
@@ -380,6 +367,19 @@
             "multiplicity": "0..*",
             "name": "Circle",
             "typeId": "\"<root>/test/golden/fixtures/shapes\".Circle"
+          },
+          "inherited": false
+        },
+        {
+          "a": {
+            "name": "Gallery",
+            "typeId": "\"<root>/test/golden/fixtures/composites\".Gallery"
+          },
+          "associationType": 0,
+          "b": {
+            "multiplicity": "0..*",
+            "name": "Named",
+            "typeId": "\"<root>/test/golden/fixtures/shapes\".Named"
           },
           "inherited": false
         },

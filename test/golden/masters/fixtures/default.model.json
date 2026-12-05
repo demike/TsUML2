@@ -19,7 +19,7 @@
               "modifierFlags": 0,
               "name": "founder",
               "optional": false,
-              "type": "Person | Circle",
+              "type": "Circle | Person",
               "typeIds": []
             }
           ],
@@ -46,7 +46,7 @@
               "modifierFlags": 0,
               "name": "unionProp",
               "optional": false,
-              "type": "Named | Aged",
+              "type": "Aged | Named",
               "typeIds": []
             },
             {
@@ -67,7 +67,7 @@
               "modifierFlags": 0,
               "name": "arrayOfUnion",
               "optional": false,
-              "type": "(Named | Circle)[]",
+              "type": "(Circle | Named)[]",
               "typeIds": []
             },
             {
@@ -81,7 +81,7 @@
               "modifierFlags": 0,
               "name": "colorOrShape",
               "optional": false,
-              "type": "Color | Shape",
+              "type": "Shape | Color",
               "typeIds": []
             },
             {

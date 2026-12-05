@@ -1,14 +1,17 @@
 {
   "compilerOptions": {
-    "target": "es2020",
-    "module": "commonjs",
-    "lib": ["dom", "es2020"],
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["dom", "es2022", "esnext.disposable"],
+    "types": ["node"],
     "strict": true,
+    "rootDir": "src",
     "outDir": "dist",
     "sourceMap": true,
     "declaration": true,
     "esModuleInterop": true
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["dist", "node_modules", "test", "vitest.config.ts"]
+  "exclude": ["dist", "node_modules", "test", "vitest.config.ts", "src/demo"]
 }

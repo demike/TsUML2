@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NomnomlTemplate } from "../../src/core/renderer/nomnoml-template";
 import { TsUML2Settings } from "../../src/core/tsuml2-settings";
 import type { MethodDetails, PropertyDetails } from "../../src/core/model";
-import { ts } from "ts-morph";
+import { ModifierFlags } from "typescript/ast";
 
 describe("NomnomlTemplate", () => {
   it("escapes characters that are special in nomnoml", () => {
@@ -11,7 +11,7 @@ describe("NomnomlTemplate", () => {
 
     const props: PropertyDetails[] = [
       {
-        modifierFlags: ts.ModifierFlags.Public,
+        modifierFlags: ModifierFlags.Public,
         name: "a|b]c#d",
         type: "X|Y",
         typeIds: [],
@@ -21,7 +21,7 @@ describe("NomnomlTemplate", () => {
 
     const methods: MethodDetails[] = [
       {
-        modifierFlags: ts.ModifierFlags.Public,
+        modifierFlags: ModifierFlags.Public,
         name: "m|n]o#p",
         returnType: "R|S",
       },

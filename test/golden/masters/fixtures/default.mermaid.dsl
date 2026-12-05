@@ -4,16 +4,16 @@ classDiagram
 
 class Company{
             +staff: Person[]
-+founder: Person | Circle
++founder: Circle | Person
             
         }
 class Gallery{
-            +unionProp: Named | Aged
+            +unionProp: Aged | Named
 +intersectionProp: NamedAndAged
 +aliasUnionProp: NamedOrAged
-+arrayOfUnion: (Named | Circle)[]
++arrayOfUnion: (Circle | Named)[]
 +colorProp: Color
-+colorOrShape: Color | Shape
++colorOrShape: Shape | Color
 +shapeRef: Shape
 +nodeRef: LinkedNode
 +maybeCircle?: Circle

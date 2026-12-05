@@ -2,8 +2,8 @@
 #.enumeration: fill=lightgreen
 #.type: fill=lightgray
 
-[Company|+staff: Person\[\];+founder: Person \| Circle|]
-[Gallery|+unionProp: Named \| Aged;+intersectionProp: NamedAndAged;+aliasUnionProp: NamedOrAged;+arrayOfUnion: (Named \| Circle)\[\];+colorProp: Color;+colorOrShape: Color \| Shape;+shapeRef: Shape;+nodeRef: LinkedNode;+maybeCircle?: Circle|+makeShape(): Shape;+findCircle(): Circle \| undefined]
+[Company|+staff: Person\[\];+founder: Circle \| Person|]
+[Gallery|+unionProp: Aged \| Named;+intersectionProp: NamedAndAged;+aliasUnionProp: NamedOrAged;+arrayOfUnion: (Circle \| Named)\[\];+colorProp: Color;+colorOrShape: Shape \| Color;+shapeRef: Shape;+nodeRef: LinkedNode;+maybeCircle?: Circle|+makeShape(): Shape;+findCircle(): Circle \| undefined]
 [Hidden|+secret: boolean|]
 [Wrapper|+hidden: Hidden|]
 [<interface>Employee|+employer: Company|]
