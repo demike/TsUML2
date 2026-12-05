@@ -41,6 +41,10 @@ export type ParseEngine = {
     program: Program;
     project: Project;
     sourceFiles: SourceFile[];
+    /** resolved tsconfig path the engine was created for (undefined when none) */
+    readonly tsConfigPath?: string;
+    /** glob the engine was created for (undefined when none) */
+    readonly glob?: string;
     dispose(): void;
 };
 
@@ -104,6 +108,8 @@ export function createEngine(tsConfigPath?: string, sourceFilesPathsGlob?: strin
             program,
             project,
             sourceFiles,
+            tsConfigPath: tsConfigPath ? path.resolve(tsConfigPath) : undefined,
+            glob: sourceFilesPathsGlob,
             dispose() {
                 snap.dispose();
                 api.close();

@@ -1,25 +1,52 @@
+import * as path from "path";
 import { renderNomnomlSVG } from "./io";
 import { postProcessSvg, Emitter, emit } from "./emitter";
 import { TsUML2Settings } from "./tsuml2-settings";
 import { FileDeclaration, TypeAlias } from "./model";
 import { parseAssociations } from "./parser";
 import { createEngine, declarationsOf, isExportedDeclaration, parseClasses, parseEnum, parseInterfaces, parseTypes } from "./parser/parser";
+import type { ParseEngine } from "./parser/parser";
 import { MermaidTemplate } from "./renderer/mermaid-template";
 import { NomnomlTemplate } from "./renderer/nomnoml-template";
 
 /**
+ * Creates a reusable parsing engine for repeated `parseProject` calls.
+ *
+ * The engine holds a live native-compiler session (program + checker), so the
+ * per-call startup cost is paid once instead of on every parse. It is a
+ * point-in-time snapshot: create a new engine after the source files change.
+ * The caller owns its lifetime and must call `dispose()` when done.
+ *
+ * The engine is bound to the settings' tsconfig/glob; passing it to
+ * `parseProject` with different tsconfig/glob settings throws.
+ */
+export function createParseEngine(settings: TsUML2Settings): ParseEngine {
+  return createEngine(settings.tsconfig, settings.glob);
+}
+
+/**
  * Functional core: parses a TypeScript project into declarations.
  * No logging, no file IO.
+ *
+ * Pass an engine from `createParseEngine` to reuse a compiler session across
+ * calls (e.g. rendering several diagram variants of the same code state);
+ * without one, an engine is created and disposed per call.
  */
-export function parseProject(settings: TsUML2Settings): FileDeclaration[] {
-  const engine = createEngine(settings.tsconfig, settings.glob);
+export function parseProject(settings: TsUML2Settings, engine?: ParseEngine): FileDeclaration[] {
+  if (engine) {
+    const settingsTsConfig = settings.tsconfig ? path.resolve(settings.tsconfig) : undefined;
+    if (engine.tsConfigPath !== settingsTsConfig || engine.glob !== settings.glob) {
+      throw new Error("parse engine was created for a different tsconfig/glob; create a matching engine via createParseEngine(settings)");
+    }
+  }
+  const ownEngine = engine ?? createEngine(settings.tsconfig, settings.glob);
   try {
     const parserOptions = {
       propertyTypes: settings.propertyTypes,
       memberAssociations: settings.memberAssociations,
     };
 
-    const declarations: FileDeclaration[] = engine.sourceFiles.map((file) => {
+    const declarations: FileDeclaration[] = ownEngine.sourceFiles.map((file) => {
       let { classes, interfaces, enums, types } = declarationsOf(file);
 
       if (settings.exportedTypesOnly) {
@@ -29,10 +56,10 @@ export function parseProject(settings: TsUML2Settings): FileDeclaration[] {
         types = types.filter(isExportedDeclaration);
       }
 
-      const classDeclarations = classes.map((c) => parseClasses(c, engine, parserOptions));
-      const interfaceDeclarations = interfaces.map((i) => parseInterfaces(i, engine, parserOptions));
+      const classDeclarations = classes.map((c) => parseClasses(c, ownEngine, parserOptions));
+      const interfaceDeclarations = interfaces.map((i) => parseInterfaces(i, ownEngine, parserOptions));
       const typeDeclarations = types
-        .map((t) => parseTypes(t, engine, parserOptions))
+        .map((t) => parseTypes(t, ownEngine, parserOptions))
         .filter((t) => t !== undefined) as TypeAlias[];
 
       return {
@@ -40,7 +67,7 @@ export function parseProject(settings: TsUML2Settings): FileDeclaration[] {
         classes: classDeclarations,
         interfaces: interfaceDeclarations,
         types: typeDeclarations,
-        enums: enums.map((e) => parseEnum(e, engine)),
+        enums: enums.map((e) => parseEnum(e, ownEngine)),
         heritageClauses: [
           ...classDeclarations
             .filter((decl) => decl.heritageClauses.length > 0)
@@ -61,7 +88,9 @@ export function parseProject(settings: TsUML2Settings): FileDeclaration[] {
 
     return declarations;
   } finally {
-    engine.dispose();
+    if (!engine) {
+      ownEngine.dispose();
+    }
   }
 }
 
