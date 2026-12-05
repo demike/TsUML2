@@ -45,14 +45,18 @@ const variants: { name: string; overrides: Partial<TsUML2Settings> }[] = [
   { name: "bare", overrides: { propertyTypes: false, modifiers: false } },
 ];
 
-/** Replace machine-specific absolute paths so masters are portable. */
+/** Replace machine-specific absolute paths so masters are portable.
+ *  Both separator variants are replaced: cwd may be native (D:\...) while
+ *  engine ids are forward-slashed (D:/...), on any platform. */
 function normalize(text: string): string {
+  const posixRoot = ROOT.replace(/\\/g, "/");
   const winRoot = ROOT.replace(/\//g, "\\");
-  return text.split(winRoot).join("<root>").split(ROOT).join("<root>");
+  return text.split(winRoot).join("<root>").split(posixRoot).join("<root>");
 }
 
 function normalizeDeep<T>(value: T): T {
-  if (typeof value === "string") return normalize(value) as unknown as T;
+  // model strings contain backslashes only as path separators (unlike DSL escapes)
+  if (typeof value === "string") return normalize(value.replace(/\\/g, "/")) as unknown as T;
   if (Array.isArray(value)) return value.map(normalizeDeep) as unknown as T;
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
