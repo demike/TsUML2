@@ -1,0 +1,1300 @@
+{
+  "declarations": [
+    {
+      "classes": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/accessors\".Dojo",
+          "methods": [],
+          "name": "Dojo",
+          "properties": [
+            {
+              "modifierFlags": 2,
+              "name": "_name",
+              "optional": false,
+              "type": "string",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 258,
+              "name": "_count",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 1,
+              "name": "name",
+              "optional": false,
+              "type": "string",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 257,
+              "name": "count",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 4,
+              "name": "secret",
+              "optional": false,
+              "type": "string",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/accessors.ts"
+        }
+      ],
+      "enums": [],
+      "fileName": "<root>/src/demo/accessors.ts",
+      "heritageClauses": [],
+      "interfaces": [],
+      "memberAssociations": [],
+      "types": []
+    },
+    {
+      "classes": [
+        {
+          "heritageClauses": [
+            {
+              "className": "EquipmentPart<T>",
+              "classTypeId": "\"<root>/src/demo/equipment\".EquipmentPart",
+              "clause": "Mountable<T>",
+              "clauseTypeId": "\"<root>/src/demo/equipment\".Mountable",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/equipment\".EquipmentPart",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "mount",
+              "returnType": "void"
+            },
+            {
+              "modifierFlags": 0,
+              "name": "unmount",
+              "returnType": "void"
+            }
+          ],
+          "name": "EquipmentPart<T>",
+          "properties": [
+            {
+              "modifierFlags": 1,
+              "name": "id",
+              "optional": false,
+              "type": "string",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 9,
+              "name": "name",
+              "optional": true,
+              "type": "string",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 1,
+              "name": "content",
+              "optional": true,
+              "type": "T",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/equipment.ts"
+        }
+      ],
+      "enums": [],
+      "fileName": "<root>/src/demo/equipment.ts",
+      "heritageClauses": [
+        [
+          {
+            "className": "EquipmentPart<T>",
+            "classTypeId": "\"<root>/src/demo/equipment\".EquipmentPart",
+            "clause": "Mountable<T>",
+            "clauseTypeId": "\"<root>/src/demo/equipment\".Mountable",
+            "type": 1
+          }
+        ]
+      ],
+      "interfaces": [],
+      "memberAssociations": [],
+      "types": []
+    },
+    {
+      "classes": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/escaping\".SpellBook",
+          "methods": [],
+          "name": "SpellBook",
+          "properties": [
+            {
+              "modifierFlags": 1,
+              "name": "pages",
+              "optional": false,
+              "type": "{ count: number; binding: { material: string; }; }",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 1,
+              "name": "onCast",
+              "optional": false,
+              "type": "(spell: string) => Promise<void>",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/escaping.ts"
+        }
+      ],
+      "enums": [],
+      "fileName": "<root>/src/demo/escaping.ts",
+      "heritageClauses": [],
+      "interfaces": [],
+      "memberAssociations": [],
+      "types": []
+    },
+    {
+      "classes": [],
+      "enums": [
+        {
+          "id": "\"<root>/src/demo/interfaces\".Gender",
+          "items": [
+            "Male",
+            "Female",
+            "Else"
+          ],
+          "name": "Gender",
+          "sourceFilePath": "<root>/src/demo/interfaces.ts"
+        }
+      ],
+      "fileName": "<root>/src/demo/interfaces.ts",
+      "heritageClauses": [
+        [
+          {
+            "className": "BlackMagic",
+            "classTypeId": "\"<root>/src/demo/interfaces\".BlackMagic",
+            "clause": "Magic",
+            "clauseTypeId": "\"<root>/src/demo/interfaces\".Magic",
+            "type": 1
+          }
+        ],
+        [
+          {
+            "className": "MagicWeapon<MT>",
+            "classTypeId": "\"<root>/src/demo/interfaces\".MagicWeapon",
+            "clause": "Weapon",
+            "clauseTypeId": "\"<root>/src/demo/interfaces\".Weapon",
+            "type": 1
+          }
+        ],
+        [
+          {
+            "className": "BlackMagicWeapon",
+            "classTypeId": "\"<root>/src/demo/interfaces\".BlackMagicWeapon",
+            "clause": "MagicWeapon<MT>",
+            "clauseTypeId": "\"<root>/src/demo/interfaces\".MagicWeapon",
+            "type": 1
+          }
+        ]
+      ],
+      "interfaces": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/interfaces\".Weapon",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "tryHit",
+              "returnType": "boolean"
+            }
+          ],
+          "name": "Weapon",
+          "properties": [],
+          "sourceFilePath": "<root>/src/demo/interfaces.ts"
+        },
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/interfaces\".Named",
+          "methods": [],
+          "name": "Named",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "name",
+              "optional": false,
+              "type": "string",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/interfaces.ts"
+        },
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/interfaces\".Magic",
+          "methods": [],
+          "name": "Magic",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "kind",
+              "optional": false,
+              "type": "string",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/interfaces.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "BlackMagic",
+              "classTypeId": "\"<root>/src/demo/interfaces\".BlackMagic",
+              "clause": "Magic",
+              "clauseTypeId": "\"<root>/src/demo/interfaces\".Magic",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/interfaces\".BlackMagic",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "paintItBlack",
+              "returnType": "boolean"
+            }
+          ],
+          "name": "BlackMagic",
+          "properties": [],
+          "sourceFilePath": "<root>/src/demo/interfaces.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "MagicWeapon<MT>",
+              "classTypeId": "\"<root>/src/demo/interfaces\".MagicWeapon",
+              "clause": "Weapon",
+              "clauseTypeId": "\"<root>/src/demo/interfaces\".Weapon",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/interfaces\".MagicWeapon",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "tryMagicHit",
+              "returnType": "boolean"
+            }
+          ],
+          "name": "MagicWeapon<MT>",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "magic",
+              "optional": false,
+              "type": "MT",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/interfaces.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "BlackMagicWeapon",
+              "classTypeId": "\"<root>/src/demo/interfaces\".BlackMagicWeapon",
+              "clause": "MagicWeapon<MT>",
+              "clauseTypeId": "\"<root>/src/demo/interfaces\".MagicWeapon",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/interfaces\".BlackMagicWeapon",
+          "methods": [],
+          "name": "BlackMagicWeapon",
+          "properties": [],
+          "sourceFilePath": "<root>/src/demo/interfaces.ts"
+        },
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/interfaces\".Attribute",
+          "methods": [],
+          "name": "Attribute<T>",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "id",
+              "optional": false,
+              "type": "string",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "value",
+              "optional": false,
+              "type": "T",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "description",
+              "optional": true,
+              "type": "string",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/interfaces.ts"
+        },
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/interfaces\".Mountable",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "mount",
+              "returnType": "void"
+            },
+            {
+              "modifierFlags": 0,
+              "name": "unmount",
+              "returnType": "void"
+            }
+          ],
+          "name": "Mountable<T>",
+          "properties": [],
+          "sourceFilePath": "<root>/src/demo/interfaces.ts"
+        }
+      ],
+      "memberAssociations": [
+        {
+          "a": {
+            "name": "Durable",
+            "typeId": "\"<root>/src/demo/interfaces\".Durable"
+          },
+          "associationType": 0,
+          "b": {
+            "name": "MagicDurability",
+            "typeId": "\"<root>/src/demo/interfaces\".MagicDurability"
+          },
+          "inherited": false
+        }
+      ],
+      "types": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/interfaces\".MagicDurability",
+          "methods": [],
+          "name": "MagicDurability",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "fire",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "water",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/interfaces.ts"
+        },
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/interfaces\".Durable",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "refresh",
+              "returnType": "void"
+            }
+          ],
+          "name": "Durable",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "durability",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "magicDurability",
+              "optional": false,
+              "type": "MagicDurability",
+              "typeIds": [
+                "\"<root>/src/demo/interfaces\".MagicDurability"
+              ]
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/interfaces.ts"
+        }
+      ]
+    },
+    {
+      "classes": [],
+      "enums": [],
+      "fileName": "<root>/src/demo/intersections.ts",
+      "heritageClauses": [
+        [
+          {
+            "className": "EnchantedDurability",
+            "classTypeId": "\"<root>/src/demo/intersections\".EnchantedDurability",
+            "clause": "Durable",
+            "clauseTypeId": "\"<root>/src/demo/interfaces\".Durable",
+            "type": 1
+          }
+        ],
+        [
+          {
+            "className": "Reinforced",
+            "classTypeId": "\"<root>/src/demo/intersections\".Reinforced",
+            "clause": "EnchantedDurability",
+            "clauseTypeId": "\"<root>/src/demo/intersections\".EnchantedDurability",
+            "type": 1
+          }
+        ]
+      ],
+      "interfaces": [],
+      "memberAssociations": [],
+      "types": [
+        {
+          "heritageClauses": [
+            {
+              "className": "EnchantedDurability",
+              "classTypeId": "\"<root>/src/demo/intersections\".EnchantedDurability",
+              "clause": "Durable",
+              "clauseTypeId": "\"<root>/src/demo/interfaces\".Durable",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/intersections\".EnchantedDurability",
+          "methods": [],
+          "name": "EnchantedDurability",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "enchantment",
+              "optional": false,
+              "type": "string",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/intersections.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "Reinforced",
+              "classTypeId": "\"<root>/src/demo/intersections\".Reinforced",
+              "clause": "EnchantedDurability",
+              "clauseTypeId": "\"<root>/src/demo/intersections\".EnchantedDurability",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/intersections\".Reinforced",
+          "methods": [],
+          "name": "Reinforced",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "reinforcement",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/intersections.ts"
+        }
+      ]
+    },
+    {
+      "classes": [
+        {
+          "heritageClauses": [
+            {
+              "className": "BaseWeapon",
+              "classTypeId": "\"<root>/src/demo/katana\".BaseWeapon",
+              "clause": "EquipmentPart<T>",
+              "clauseTypeId": "\"<root>/src/demo/equipment\".EquipmentPart",
+              "type": 0
+            },
+            {
+              "className": "BaseWeapon",
+              "classTypeId": "\"<root>/src/demo/katana\".BaseWeapon",
+              "clause": "Durable",
+              "clauseTypeId": "\"<root>/src/demo/katana\".Durable",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/katana\".BaseWeapon",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "refresh",
+              "returnType": "void"
+            }
+          ],
+          "name": "BaseWeapon",
+          "properties": [
+            {
+              "modifierFlags": 4,
+              "name": "damage",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "durability",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "magicDurability",
+              "optional": false,
+              "type": "MagicDurability",
+              "typeIds": [
+                "\"<root>/src/demo/interfaces\".MagicDurability"
+              ]
+            },
+            {
+              "modifierFlags": 1,
+              "name": "attributes",
+              "optional": false,
+              "type": "Attribute<any>[]",
+              "typeIds": [
+                "\"<root>/src/demo/interfaces\".Attribute"
+              ]
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/katana.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "Katana",
+              "classTypeId": "\"<root>/src/demo/katana\".Katana",
+              "clause": "BaseWeapon",
+              "clauseTypeId": "\"<root>/src/demo/katana\".BaseWeapon",
+              "type": 0
+            },
+            {
+              "className": "Katana",
+              "classTypeId": "\"<root>/src/demo/katana\".Katana",
+              "clause": "Weapon",
+              "clauseTypeId": "\"<root>/src/demo/katana\".Weapon",
+              "type": 1
+            },
+            {
+              "className": "Katana",
+              "classTypeId": "\"<root>/src/demo/katana\".Katana",
+              "clause": "Named",
+              "clauseTypeId": "\"<root>/src/demo/katana\".Named",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/katana\".Katana",
+          "methods": [
+            {
+              "modifierFlags": 1,
+              "name": "tryHit",
+              "returnType": "boolean"
+            },
+            {
+              "modifierFlags": 1,
+              "name": "doIt",
+              "returnType": "void"
+            }
+          ],
+          "name": "Katana",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "name",
+              "optional": false,
+              "type": "string",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/katana.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "MagicKatana<MT>",
+              "classTypeId": "\"<root>/src/demo/katana\".MagicKatana",
+              "clause": "Katana",
+              "clauseTypeId": "\"<root>/src/demo/katana\".Katana",
+              "type": 0
+            },
+            {
+              "className": "MagicKatana<MT>",
+              "classTypeId": "\"<root>/src/demo/katana\".MagicKatana",
+              "clause": "MagicWeapon<MT>",
+              "clauseTypeId": "\"<root>/src/demo/katana\".MagicWeapon",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/katana\".MagicKatana",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "tryMagicHit",
+              "returnType": "boolean"
+            }
+          ],
+          "name": "MagicKatana<MT>",
+          "properties": [
+            {
+              "modifierFlags": 1,
+              "name": "magic",
+              "optional": false,
+              "type": "MT",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/katana.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "BlackMagicKatana",
+              "classTypeId": "\"<root>/src/demo/katana\".BlackMagicKatana",
+              "clause": "MagicKatana<MT>",
+              "clauseTypeId": "\"<root>/src/demo/katana\".MagicKatana",
+              "type": 0
+            },
+            {
+              "className": "BlackMagicKatana",
+              "classTypeId": "\"<root>/src/demo/katana\".BlackMagicKatana",
+              "clause": "MagicWeapon<BlackMagic>",
+              "clauseTypeId": "\"<root>/src/demo/katana\".MagicWeapon",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/katana\".BlackMagicKatana",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "tryBlackMagicHit",
+              "returnType": "boolean"
+            }
+          ],
+          "name": "BlackMagicKatana",
+          "properties": [],
+          "sourceFilePath": "<root>/src/demo/katana.ts"
+        }
+      ],
+      "enums": [],
+      "fileName": "<root>/src/demo/katana.ts",
+      "heritageClauses": [
+        [
+          {
+            "className": "BaseWeapon",
+            "classTypeId": "\"<root>/src/demo/katana\".BaseWeapon",
+            "clause": "EquipmentPart<T>",
+            "clauseTypeId": "\"<root>/src/demo/equipment\".EquipmentPart",
+            "type": 0
+          },
+          {
+            "className": "BaseWeapon",
+            "classTypeId": "\"<root>/src/demo/katana\".BaseWeapon",
+            "clause": "Durable",
+            "clauseTypeId": "\"<root>/src/demo/katana\".Durable",
+            "type": 1
+          }
+        ],
+        [
+          {
+            "className": "Katana",
+            "classTypeId": "\"<root>/src/demo/katana\".Katana",
+            "clause": "BaseWeapon",
+            "clauseTypeId": "\"<root>/src/demo/katana\".BaseWeapon",
+            "type": 0
+          },
+          {
+            "className": "Katana",
+            "classTypeId": "\"<root>/src/demo/katana\".Katana",
+            "clause": "Weapon",
+            "clauseTypeId": "\"<root>/src/demo/katana\".Weapon",
+            "type": 1
+          },
+          {
+            "className": "Katana",
+            "classTypeId": "\"<root>/src/demo/katana\".Katana",
+            "clause": "Named",
+            "clauseTypeId": "\"<root>/src/demo/katana\".Named",
+            "type": 1
+          }
+        ],
+        [
+          {
+            "className": "MagicKatana<MT>",
+            "classTypeId": "\"<root>/src/demo/katana\".MagicKatana",
+            "clause": "Katana",
+            "clauseTypeId": "\"<root>/src/demo/katana\".Katana",
+            "type": 0
+          },
+          {
+            "className": "MagicKatana<MT>",
+            "classTypeId": "\"<root>/src/demo/katana\".MagicKatana",
+            "clause": "MagicWeapon<MT>",
+            "clauseTypeId": "\"<root>/src/demo/katana\".MagicWeapon",
+            "type": 1
+          }
+        ],
+        [
+          {
+            "className": "BlackMagicKatana",
+            "classTypeId": "\"<root>/src/demo/katana\".BlackMagicKatana",
+            "clause": "MagicKatana<MT>",
+            "clauseTypeId": "\"<root>/src/demo/katana\".MagicKatana",
+            "type": 0
+          },
+          {
+            "className": "BlackMagicKatana",
+            "classTypeId": "\"<root>/src/demo/katana\".BlackMagicKatana",
+            "clause": "MagicWeapon<BlackMagic>",
+            "clauseTypeId": "\"<root>/src/demo/katana\".MagicWeapon",
+            "type": 1
+          }
+        ],
+        [
+          {
+            "className": "AttributeWithDefault<T>",
+            "classTypeId": "\"<root>/src/demo/katana\".AttributeWithDefault",
+            "clause": "Attribute<T>",
+            "clauseTypeId": "\"<root>/src/demo/interfaces\".Attribute",
+            "type": 1
+          }
+        ]
+      ],
+      "interfaces": [
+        {
+          "heritageClauses": [
+            {
+              "className": "AttributeWithDefault<T>",
+              "classTypeId": "\"<root>/src/demo/katana\".AttributeWithDefault",
+              "clause": "Attribute<T>",
+              "clauseTypeId": "\"<root>/src/demo/interfaces\".Attribute",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/katana\".AttributeWithDefault",
+          "methods": [],
+          "name": "AttributeWithDefault<T>",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "default",
+              "optional": false,
+              "type": "T",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/katana.ts"
+        }
+      ],
+      "memberAssociations": [
+        {
+          "a": {
+            "name": "BaseWeapon",
+            "typeId": "\"<root>/src/demo/katana\".BaseWeapon"
+          },
+          "associationType": 0,
+          "b": {
+            "name": "MagicDurability",
+            "typeId": "\"<root>/src/demo/interfaces\".MagicDurability"
+          },
+          "inherited": false
+        },
+        {
+          "a": {
+            "name": "BaseWeapon",
+            "typeId": "\"<root>/src/demo/katana\".BaseWeapon"
+          },
+          "associationType": 0,
+          "b": {
+            "multiplicity": "0..*",
+            "name": "Attribute<T>",
+            "typeId": "\"<root>/src/demo/interfaces\".Attribute"
+          },
+          "inherited": false
+        }
+      ],
+      "types": []
+    },
+    {
+      "classes": [],
+      "enums": [],
+      "fileName": "<root>/src/demo/main.ts",
+      "heritageClauses": [],
+      "interfaces": [],
+      "memberAssociations": [],
+      "types": []
+    },
+    {
+      "classes": [
+        {
+          "heritageClauses": [
+            {
+              "className": "Gladiator",
+              "classTypeId": "\"<root>/src/demo/mapped-types\".Gladiator",
+              "clause": "SkillFlags",
+              "clauseTypeId": "\"<root>/src/demo/mapped-types\".SkillFlags",
+              "type": 1
+            }
+          ],
+          "id": "\"<root>/src/demo/mapped-types\".Gladiator",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "canParry",
+              "returnType": "boolean"
+            }
+          ],
+          "name": "Gladiator",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "canStrike",
+              "optional": false,
+              "type": "boolean",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "canDodge",
+              "optional": false,
+              "type": "boolean",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/mapped-types.ts"
+        }
+      ],
+      "enums": [],
+      "fileName": "<root>/src/demo/mapped-types.ts",
+      "heritageClauses": [
+        [
+          {
+            "className": "Gladiator",
+            "classTypeId": "\"<root>/src/demo/mapped-types\".Gladiator",
+            "clause": "SkillFlags",
+            "clauseTypeId": "\"<root>/src/demo/mapped-types\".SkillFlags",
+            "type": 1
+          }
+        ]
+      ],
+      "interfaces": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/mapped-types\".Skill",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "strike",
+              "returnType": "void"
+            },
+            {
+              "modifierFlags": 0,
+              "name": "dodge",
+              "returnType": "void"
+            }
+          ],
+          "name": "Skill",
+          "properties": [],
+          "sourceFilePath": "<root>/src/demo/mapped-types.ts"
+        }
+      ],
+      "memberAssociations": [],
+      "types": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/mapped-types\".SkillFlags",
+          "methods": [
+            {
+              "modifierFlags": 0,
+              "name": "canParry",
+              "returnType": "boolean"
+            }
+          ],
+          "name": "SkillFlags",
+          "properties": [],
+          "sourceFilePath": "<root>/src/demo/mapped-types.ts"
+        }
+      ]
+    },
+    {
+      "classes": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/ninja\".Ninja",
+          "methods": [
+            {
+              "modifierFlags": 1,
+              "name": "fight",
+              "returnType": "boolean"
+            }
+          ],
+          "name": "Ninja",
+          "properties": [
+            {
+              "modifierFlags": 1,
+              "name": "gender",
+              "optional": false,
+              "type": "Gender",
+              "typeIds": [
+                "\"<root>/src/demo/interfaces\".Gender"
+              ]
+            },
+            {
+              "modifierFlags": 257,
+              "name": "IdCnt",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "position",
+              "optional": false,
+              "type": "{ x: number; y: number; }",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 2,
+              "name": "_weapon",
+              "optional": false,
+              "type": "Weapon",
+              "typeIds": [
+                "\"<root>/src/demo/interfaces\".Weapon"
+              ]
+            },
+            {
+              "modifierFlags": 4,
+              "name": "secondaryWeapon",
+              "optional": true,
+              "type": "Weapon",
+              "typeIds": [
+                "\"<root>/src/demo/interfaces\".Weapon"
+              ]
+            },
+            {
+              "modifierFlags": 2,
+              "name": "blockade",
+              "optional": true,
+              "type": "Blockade",
+              "typeIds": [
+                "\"<root>/src/demo/ninja\".Blockade"
+              ]
+            },
+            {
+              "modifierFlags": 1,
+              "name": "id",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/ninja.ts"
+        }
+      ],
+      "enums": [],
+      "fileName": "<root>/src/demo/ninja.ts",
+      "heritageClauses": [],
+      "interfaces": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/ninja\".Blockade",
+          "methods": [],
+          "name": "Blockade",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "magic",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 0,
+              "name": "physical",
+              "optional": false,
+              "type": "number",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/ninja.ts"
+        }
+      ],
+      "memberAssociations": [
+        {
+          "a": {
+            "name": "Ninja",
+            "typeId": "\"<root>/src/demo/ninja\".Ninja"
+          },
+          "associationType": 0,
+          "b": {
+            "name": "Gender",
+            "typeId": "\"<root>/src/demo/interfaces\".Gender"
+          },
+          "inherited": false
+        },
+        {
+          "a": {
+            "name": "Ninja",
+            "typeId": "\"<root>/src/demo/ninja\".Ninja"
+          },
+          "associationType": 0,
+          "b": {
+            "name": "Weapon",
+            "typeId": "\"<root>/src/demo/interfaces\".Weapon"
+          },
+          "inherited": false
+        },
+        {
+          "a": {
+            "name": "Ninja",
+            "typeId": "\"<root>/src/demo/ninja\".Ninja"
+          },
+          "associationType": 0,
+          "b": {
+            "name": "Weapon",
+            "typeId": "\"<root>/src/demo/interfaces\".Weapon"
+          },
+          "inherited": false
+        },
+        {
+          "a": {
+            "name": "Ninja",
+            "typeId": "\"<root>/src/demo/ninja\".Ninja"
+          },
+          "associationType": 0,
+          "b": {
+            "name": "Blockade",
+            "typeId": "\"<root>/src/demo/ninja\".Blockade"
+          },
+          "inherited": false
+        }
+      ],
+      "types": []
+    },
+    {
+      "classes": [
+        {
+          "heritageClauses": [],
+          "id": "\"<root>/src/demo/viking\".Viking",
+          "methods": [
+            {
+              "modifierFlags": 1,
+              "name": "fight",
+              "returnType": "boolean"
+            }
+          ],
+          "name": "Viking<WT>",
+          "properties": [
+            {
+              "modifierFlags": 1,
+              "name": "age",
+              "optional": false,
+              "type": "(10 | 20)[]",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 1,
+              "name": "gender",
+              "optional": false,
+              "type": "Gender",
+              "typeIds": [
+                "\"<root>/src/demo/interfaces\".Gender"
+              ]
+            },
+            {
+              "modifierFlags": 1,
+              "name": "weapon",
+              "optional": false,
+              "type": "WT",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 1,
+              "name": "secondaryWeapon",
+              "optional": true,
+              "type": "WT",
+              "typeIds": []
+            },
+            {
+              "modifierFlags": 1,
+              "name": "bag",
+              "optional": false,
+              "type": "EquipmentPart<any>[]",
+              "typeIds": [
+                "\"<root>/src/demo/equipment\".EquipmentPart"
+              ]
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/viking.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "UberViking<WT>",
+              "classTypeId": "\"<root>/src/demo/viking\".UberViking",
+              "clause": "Viking<WT>",
+              "clauseTypeId": "\"<root>/src/demo/viking\".Viking",
+              "type": 0
+            }
+          ],
+          "id": "\"<root>/src/demo/viking\".UberViking",
+          "methods": [],
+          "name": "UberViking<WT>",
+          "properties": [
+            {
+              "modifierFlags": 0,
+              "name": "belt",
+              "optional": true,
+              "type": "EquipmentPart<any>",
+              "typeIds": [
+                "\"<root>/src/demo/equipment\".EquipmentPart"
+              ]
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/viking.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "VikingWithKatana",
+              "classTypeId": "\"<root>/src/demo/viking\".VikingWithKatana",
+              "clause": "Viking<WT>",
+              "clauseTypeId": "\"<root>/src/demo/viking\".Viking",
+              "type": 0
+            }
+          ],
+          "id": "\"<root>/src/demo/viking\".VikingWithKatana",
+          "methods": [],
+          "name": "VikingWithKatana",
+          "properties": [],
+          "sourceFilePath": "<root>/src/demo/viking.ts"
+        },
+        {
+          "heritageClauses": [
+            {
+              "className": "MagicViking",
+              "classTypeId": "\"<root>/src/demo/viking\".MagicViking",
+              "clause": "Viking<WT>",
+              "clauseTypeId": "\"<root>/src/demo/viking\".Viking",
+              "type": 0
+            }
+          ],
+          "id": "\"<root>/src/demo/viking\".MagicViking",
+          "methods": [],
+          "name": "MagicViking",
+          "properties": [
+            {
+              "modifierFlags": 1,
+              "name": "secondaryWeapon",
+              "optional": true,
+              "type": "MagicKatana<BlackMagic>",
+              "typeIds": [
+                "\"<root>/src/demo/katana\".MagicKatana"
+              ]
+            },
+            {
+              "modifierFlags": 1,
+              "name": "superMagic[Name]",
+              "optional": true,
+              "type": "string",
+              "typeIds": []
+            }
+          ],
+          "sourceFilePath": "<root>/src/demo/viking.ts"
+        }
+      ],
+      "enums": [],
+      "fileName": "<root>/src/demo/viking.ts",
+      "heritageClauses": [
+        [
+          {
+            "className": "UberViking<WT>",
+            "classTypeId": "\"<root>/src/demo/viking\".UberViking",
+            "clause": "Viking<WT>",
+            "clauseTypeId": "\"<root>/src/demo/viking\".Viking",
+            "type": 0
+          }
+        ],
+        [
+          {
+            "className": "VikingWithKatana",
+            "classTypeId": "\"<root>/src/demo/viking\".VikingWithKatana",
+            "clause": "Viking<WT>",
+            "clauseTypeId": "\"<root>/src/demo/viking\".Viking",
+            "type": 0
+          }
+        ],
+        [
+          {
+            "className": "MagicViking",
+            "classTypeId": "\"<root>/src/demo/viking\".MagicViking",
+            "clause": "Viking<WT>",
+            "clauseTypeId": "\"<root>/src/demo/viking\".Viking",
+            "type": 0
+          }
+        ]
+      ],
+      "interfaces": [],
+      "memberAssociations": [
+        {
+          "a": {
+            "name": "Viking<WT>",
+            "typeId": "\"<root>/src/demo/viking\".Viking"
+          },
+          "associationType": 0,
+          "b": {
+            "name": "Gender",
+            "typeId": "\"<root>/src/demo/interfaces\".Gender"
+          },
+          "inherited": false
+        },
+        {
+          "a": {
+            "name": "Viking<WT>",
+            "typeId": "\"<root>/src/demo/viking\".Viking"
+          },
+          "associationType": 0,
+          "b": {
+            "multiplicity": "0..*",
+            "name": "EquipmentPart<T>",
+            "typeId": "\"<root>/src/demo/equipment\".EquipmentPart"
+          },
+          "inherited": false
+        },
+        {
+          "a": {
+            "name": "MagicViking",
+            "typeId": "\"<root>/src/demo/viking\".MagicViking"
+          },
+          "associationType": 0,
+          "b": {
+            "name": "MagicKatana<MT>",
+            "typeId": "\"<root>/src/demo/katana\".MagicKatana"
+          },
+          "inherited": false
+        }
+      ],
+      "types": []
+    }
+  ],
+  "warnings": [
+    "warn: Failed to compute class/interface name"
+  ]
+}
