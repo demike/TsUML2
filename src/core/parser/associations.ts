@@ -101,7 +101,7 @@ function checkInheritedAssociation(srcTypeId: string, associatedTypeId: string, 
             // removed by deduplication are no longer in the map either.
             const association = associationMap.get(`${srcTypeId}_${associatedTypeId}`);
             if(association) {
-                association.inerhited = true;
+                association.inherited = true;
             }
         }
 
@@ -112,6 +112,6 @@ function checkInheritedAssociation(srcTypeId: string, associatedTypeId: string, 
 
 function deduplicateAssociations(declarations: FileDeclaration[]) {
     declarations.forEach(decl => {
-        decl.memberAssociations = decl.memberAssociations?.filter(ass => !ass.inerhited);
+        decl.memberAssociations = decl.memberAssociations?.filter(ass => !ass.inherited);
     }) 
 }
