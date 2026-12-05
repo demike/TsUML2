@@ -96,7 +96,13 @@ function checkInheritedAssociation(srcTypeId: string, associatedTypeId: string, 
         inherited = checkInheritedAssociation(base.id, associatedTypeId, associationMap, typeMap ) || inherited;
         if( inherited)
         {
-            associationMap.get(`${srcTypeId}_${associatedTypeId}`)!.inerhited = true;
+            // The entry may be missing: an intermediate base type does not
+            // necessarily declare the member itself, and associations already
+            // removed by deduplication are no longer in the map either.
+            const association = associationMap.get(`${srcTypeId}_${associatedTypeId}`);
+            if(association) {
+                association.inerhited = true;
+            }
         }
 
     }
