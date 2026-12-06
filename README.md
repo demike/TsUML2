@@ -304,6 +304,30 @@ Viking~WT~  --  Gender
 
 
 
+## Performance
+
+TsUML2 runs on the TypeScript 7.1 native compiler (see [ADR-0001](docs/adr/0001-native-ts7-engine.md)). On the bundled demo corpus, measured against the previous ts-morph-based engine:
+
+- **One-shot builds (CLI): ~4x faster** (790 ms → 195 ms), cold start ~13x faster
+- **Repeated builds with a reused engine: ~30x faster** (790 ms → 25 ms)
+- **Repeated DSL-only builds: ~200x faster** (770 ms → ~4 ms) — skip SVG rendering entirely
+
+For repeated parses in Node applications, keep one compiler session alive:
+
+```js
+const { createParseEngine, parseProject, getNomnomlDSL } = require('tsuml2');
+
+const engine = createParseEngine(settings); // pay startup once
+try {
+  const declarations = parseProject(settings, engine);
+  const dsl = getNomnomlDSL(declarations, settings); // no SVG render
+} finally {
+  engine.dispose();
+}
+```
+
+Full tables, methodology and a reproducible benchmark: [docs/performance.md](docs/performance.md).
+
 ## Examples
 ### Demo Diagram
 
