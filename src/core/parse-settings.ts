@@ -24,7 +24,7 @@ import * as fs  from "fs";
             default: settings.tsconfig,
             describe: "the path to tsconfig.json file"
         }).option('outFile', {
-            describe: "the path to the output file",
+            describe: "the path to the SVG output file; pass an empty string to skip SVG output (DSL-only mode)",
             alias: "o",
             default: settings.outFile,
         }).option('propertyTypes', {
@@ -85,7 +85,7 @@ import * as fs  from "fs";
             settings.tsconfig = argv.tsconfig;
         }
 
-        if(argv.outFile && !(parser.parsed as any).defaulted.outFile) {
+        if(argv.outFile != null && !(parser.parsed as any).defaulted.outFile) {
             settings.outFile = argv.outFile;
         }
        

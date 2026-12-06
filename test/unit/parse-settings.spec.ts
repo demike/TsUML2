@@ -65,6 +65,23 @@ describe("parseSettingsFromArgs", () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
+  it("accepts an empty --outFile to disable SVG output (DSL-only mode)", async () => {
+    process.argv = [
+      "node",
+      "tsuml2",
+      "--glob",
+      "./src/demo/**/*.ts",
+      "--outFile",
+      "",
+    ];
+
+    const parseSettingsFromArgs = await loadParser();
+    const settings = new TsUML2Settings();
+    parseSettingsFromArgs(settings);
+
+    expect(settings.outFile).toBe("");
+  });
+
   it("parses repeated nomnoml/mermaid lines as arrays", async () => {
     process.argv = [
       "node",

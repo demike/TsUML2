@@ -82,4 +82,35 @@ describe("integration: CLI end-to-end", () => {
     },
     30_000,
   );
+
+  it(
+    "generates DSL-only outputs when --outFile is empty (no SVG written)",
+    () => {
+      const subDir = fs.mkdtempSync(path.join(tmpDir, "dsl-only-"));
+      const outNomnomlDsl = path.join(subDir, "out.nomnoml.dsl");
+      const outMermaidDsl = path.join(subDir, "out.mermaid.dsl");
+      const cli = path.join(repoRoot, "dist", "bin", "index.js");
+
+      run(
+        process.execPath,
+        [
+          cli,
+          "--glob",
+          "./src/demo/**/*.ts",
+          "--outFile",
+          "",
+          "--outDsl",
+          outNomnomlDsl,
+          "--outMermaidDsl",
+          outMermaidDsl,
+        ],
+        repoRoot,
+      );
+
+      expect(fs.readFileSync(outNomnomlDsl, "utf8")).toContain("[Katana|");
+      expect(fs.readFileSync(outMermaidDsl, "utf8")).toContain("class Katana");
+      expect(fs.readdirSync(subDir).filter((f) => f.endsWith(".svg"))).toHaveLength(0);
+    },
+    30_000,
+  );
 });

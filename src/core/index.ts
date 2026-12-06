@@ -72,18 +72,24 @@ async function writeNomnomlOutputsIfRequested(
     return;
   }
 
-  const { dsl, svg } = renderNomnomlSvgFromDeclarations(declarations, settings, outFile || null);
-
   const writes: Promise<any>[] = [];
+  let dsl: string;
+  let svg: string | undefined;
+
+  if (outFile !== "") {
+    const rendered = renderNomnomlSvgFromDeclarations(declarations, settings, outFile);
+    dsl = rendered.dsl;
+    svg = rendered.svg;
+    console.log(chalk.green(`\nwriting SVG`));
+    writes.push(fs.writeFile(outFile, svg));
+  } else {
+    // DSL-only mode: skip the SVG render entirely
+    dsl = getNomnomlDSL(declarations, settings);
+  }
 
   if (outDsl !== "") {
     console.log(chalk.green(`\nwriting nomnoml DSL`));
     writes.push(fs.writeFile(outDsl, dsl));
-  }
-
-  if (outFile !== "") {
-    console.log(chalk.green(`\nwriting SVG`));
-    writes.push(fs.writeFile(outFile, svg));
   }
 
   try {
