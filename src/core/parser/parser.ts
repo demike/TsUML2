@@ -14,6 +14,7 @@ import {
     isConstructorDeclaration, isGetAccessorDeclaration, isSetAccessorDeclaration, isTypeLiteralNode, isIntersectionTypeNode,
 } from "typescript/ast/is";
 import { getCombinedModifierFlags } from "typescript/ast/utils";
+import { memoizeChecker } from "./checker-cache";
 import { PropertyDetails, MethodDetails, HeritageClause, HeritageClauseType, Interface, Clazz, Enum, TypeAlias } from "../model";
 import { logger } from "../diagnostics";
 
@@ -85,7 +86,7 @@ export function createEngine(tsConfigPath?: string, sourceFilesPathsGlob?: strin
             project = program.getProject();
         }
 
-        const checker = project.checker;
+        const checker = memoizeChecker(project.checker);
         const globSet = globFiles ? new Set(globFiles) : undefined;
         const sourceFiles: SourceFile[] = [];
         for (const name of program.getSourceFileNames()) {
