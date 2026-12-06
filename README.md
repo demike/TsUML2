@@ -65,6 +65,11 @@ tsuml2 --glob './src/**/!(*.d|*.spec).ts'
                             and their member types    [boolean] [default: false]
       --exportedTypesOnly   show only exported types, classes, interfaces, enums
                                                       [boolean] [default: false]
+      --title               diagram title (takes precedence over
+                            --titleFromPackageInfo)                   [string]
+      --titleFromPackageInfo  use the package name@version from package.json
+                            near the tsconfig (or cwd) as the diagram title
+                                                       [boolean] [default: false]
       --config              path to a json config file (command line options can
                             be provided as keys in it)                  [string]
 ```
@@ -79,6 +84,20 @@ an example config.json could look like:
 ```
 
 > **_NOTE:_** command line arguments override those provided in config.json
+
+### Diagram title
+
+```sh
+tsuml2 --glob "./src/**/*.ts" --titleFromPackageInfo
+```
+adds the package `name@version` as the diagram title, read from the `package.json` near the
+tsconfig (or the current directory when no `--tsconfig` is given; parent directories are
+searched upwards). It is emitted as a `#title:` directive in nomnoml and as frontmatter in mermaid.
+
+For a custom title, use `--title` (it takes precedence when both are given):
+```sh
+tsuml2 --glob "./src/**/*.ts" --title "My Architecture"
+```
 
 ## Direct output of nomnoml and mermaid code
 You can output the diagram not only as svg but also

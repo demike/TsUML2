@@ -82,6 +82,80 @@ describe("parseSettingsFromArgs", () => {
     expect(settings.outFile).toBe("");
   });
 
+  it("parses --titleFromPackageInfo as a boolean flag", async () => {
+    process.argv = [
+      "node",
+      "tsuml2",
+      "--glob",
+      "./src/demo/**/*.ts",
+      "--titleFromPackageInfo",
+    ];
+
+    const parseSettingsFromArgs = await loadParser();
+    const settings = new TsUML2Settings();
+    parseSettingsFromArgs(settings);
+
+    expect(settings.titleFromPackageInfo).toBe(true);
+    expect(settings.title).toBeUndefined();
+  });
+
+  it("parses --title with a value as the literal title", async () => {
+    process.argv = [
+      "node",
+      "tsuml2",
+      "--glob",
+      "./src/demo/**/*.ts",
+      "--title",
+      "My Architecture",
+    ];
+
+    const parseSettingsFromArgs = await loadParser();
+    const settings = new TsUML2Settings();
+    parseSettingsFromArgs(settings);
+
+    expect(settings.title).toBe("My Architecture");
+  });
+
+  it("leaves title undefined when --title is not passed", async () => {
+    process.argv = ["node", "tsuml2", "--glob", "./src/demo/**/*.ts"];
+
+    const parseSettingsFromArgs = await loadParser();
+    const settings = new TsUML2Settings();
+    parseSettingsFromArgs(settings);
+
+    expect(settings.title).toBeUndefined();
+  });
+
+  it("merges title options from config.json and allows CLI args to override", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tsuml2-parse-settings-"));
+    const configPath = path.join(tmpDir, "config.json");
+    fs.writeFileSync(
+      configPath,
+      JSON.stringify({ title: "From Config", titleFromPackageInfo: true }),
+      "utf8",
+    );
+
+    process.argv = [
+      "node",
+      "tsuml2",
+      "--glob",
+      "./src/demo/**/*.ts",
+      "--config",
+      configPath,
+      "--title",
+      "From CLI",
+    ];
+
+    const parseSettingsFromArgs = await loadParser();
+    const settings = new TsUML2Settings();
+    parseSettingsFromArgs(settings);
+
+    expect(settings.title).toBe("From CLI");
+    expect(settings.titleFromPackageInfo).toBe(true);
+
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
   it("parses repeated nomnoml/mermaid lines as arrays", async () => {
     process.argv = [
       "node",

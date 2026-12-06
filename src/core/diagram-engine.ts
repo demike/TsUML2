@@ -123,8 +123,16 @@ export function renderNomnomlSvgFromDeclarations(
   return { dsl, svg };
 }
 
+/** Title as a single line (nomnoml directives and YAML frontmatter are line-based). */
+function titleText(settings: TsUML2Settings): string | undefined {
+  const title = settings.title?.replace(/\s*[\r\n]+\s*/g, " ").trim();
+  return title ? title : undefined;
+}
+
 function getNomnomlDSLHeader(settings: TsUML2Settings): string {
+  const title = titleText(settings);
   return (
+    (title ? `#title: ${title}\n` : "") +
     "#.interface: fill=lightblue\n" +
     "#.enumeration: fill=lightgreen\n" +
     "#.type: fill=lightgray\n" +
@@ -133,5 +141,11 @@ function getNomnomlDSLHeader(settings: TsUML2Settings): string {
 }
 
 function getMermaidDSLHeader(settings: TsUML2Settings): string {
-  return "\nclassDiagram\n" + settings.mermaid.join("\n") + "\n";
+  const title = titleText(settings);
+  // frontmatter must start on the very first line; the value is always quoted
+  // because scoped package names start with `@`, a reserved YAML indicator
+  const frontmatter = title
+    ? `---\ntitle: "${title.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"\n---`
+    : "";
+  return frontmatter + "\nclassDiagram\n" + settings.mermaid.join("\n") + "\n";
 }

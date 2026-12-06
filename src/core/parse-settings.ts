@@ -66,6 +66,14 @@ import * as fs  from "fs";
             boolean: true,
             required: false,
             default: settings.exportedTypesOnly
+        }).option('title', {
+            describe: "diagram title (takes precedence over --titleFromPackageInfo)",
+            string: true,
+            requiresArg: true
+        }).option('titleFromPackageInfo', {
+            describe: "use the package name@version from package.json near the tsconfig (or cwd) as the diagram title",
+            boolean: true,
+            default: settings.titleFromPackageInfo
         }).option('config', {
             describe: "path to a json config file (command line options can be provided as keys in it)",
             string: true
@@ -123,5 +131,13 @@ import * as fs  from "fs";
 
         if(argv.exportedTypesOnly != null && !(parser.parsed as any).defaulted.exportedTypesOnly) {
             settings.exportedTypesOnly = argv.exportedTypesOnly;
+        }
+
+        if(argv.title !== undefined) {
+            settings.title = argv.title;
+        }
+
+        if(argv.titleFromPackageInfo != null && !(parser.parsed as any).defaulted.titleFromPackageInfo) {
+            settings.titleFromPackageInfo = argv.titleFromPackageInfo;
         }
     }

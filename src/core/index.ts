@@ -11,6 +11,7 @@ import {
 } from "./diagram-engine";
 import { createConsoleDiagnosticsCollector, provideDiagnostics } from "./diagnostics";
 import type { DiagnosticsCollector } from "./diagnostics";
+import { resolvePackageTitle } from "./package-info";
 
 export type CreateDiagramOptions = {
   diagnostics?: DiagnosticsCollector;
@@ -33,13 +34,26 @@ export async function createDiagram(settings: TsUML2Settings, options: CreateDia
     return;
   }
 
+    const effectiveSettings = withResolvedTitle(settings);
     return await Promise.all([
-      writeMermaidDslIfRequested(declarations, settings),
-      writeNomnomlOutputsIfRequested(declarations, settings),
+      writeMermaidDslIfRequested(declarations, effectiveSettings),
+      writeNomnomlOutputsIfRequested(declarations, effectiveSettings),
     ]);
   } finally {
     provideDiagnostics(previous);
   }
+}
+
+/**
+ * Resolves titleFromPackageInfo to `name@version` from package.json; an explicit
+ * title takes precedence. Returns a copy so the caller's settings object is never
+ * mutated; the pure DSL getters only ever see literal title text (or undefined).
+ */
+function withResolvedTitle(settings: TsUML2Settings): TsUML2Settings {
+  if (settings.title !== undefined || !settings.titleFromPackageInfo) {
+    return settings;
+  }
+  return { ...settings, title: resolvePackageTitle(settings) };
 }
 
 // Re-export pure APIs for library usage.
