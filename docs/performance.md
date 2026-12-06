@@ -47,6 +47,10 @@ the difference is negligible at this scale.
 
 ## Where the time goes
 
+- **CLI module loading (~141 ms cold)**: `typescript/sync`'s generated API graph costs
+  ~119 ms to compile, yargs ~29 ms, chalk ~11 ms, nomnoml ~9 ms. The bin entry enables
+  Node's V8 compile cache (`module.enableCompileCache()`, Node ≥ 22.1) before loading
+  the CLI, cutting warm CLI runs by ~110 ms (measured 0.45 s → 0.34 s wall).
 - **Per-call usage** is dominated by engine creation (~150 ms: program construction,
   lib parsing, checker init). Process spawn is only ~10 ms of that. This floor is
   inherent to building a checked program; reuse is the answer for repeated work.

@@ -1,24 +1,12 @@
 #! /usr/bin/env node
 
-import chalk from "chalk";
-import { createDiagram } from "../core";
-import { TsUML2Settings } from "../core/tsuml2-settings";
-import { parseSettingsFromArgs } from "../core/parse-settings";
+import { enableCompileCache } from "node:module";
 
-(async () => {
-    try {
+// Enable V8's compile cache before the heavy module graph loads: compiling
+// typescript/sync's generated API costs ~120ms cold, ~65ms with a warm cache.
+// Available since Node 22.1 (engines floor is 22.12); optional-call for safety.
+enableCompileCache?.();
 
-        const settings = new TsUML2Settings();
-        parseSettingsFromArgs(settings);
-
-        if (settings.glob.length === 0) {
-            console.log(chalk.redBright("Missing --glob"));
-        } else {
-            console.log(chalk.yellow("parsing source files:"));
-            createDiagram(settings);
-        }
-
-    } catch(e) {
-        console.log(chalk.redBright(e),e);
-    }
-})();
+// Load the CLI via require so it happens AFTER the cache is enabled —
+// static imports would be hoisted above the call and miss the cache.
+require("./cli");
