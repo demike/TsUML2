@@ -113,4 +113,46 @@ describe("integration: CLI end-to-end", () => {
     },
     30_000,
   );
+
+  it(
+    "exits non-zero when the tsconfig cannot be read",
+    () => {
+      const cli = path.join(repoRoot, "dist", "bin", "index.js");
+
+      const result = spawnSync(
+        process.execPath,
+        [
+          cli,
+          "--glob",
+          "./src/demo/**/*.ts",
+          "--tsconfig",
+          path.join(tmpDir, "does-not-exist.json"),
+          "--outFile",
+          path.join(tmpDir, "should-not-be-written.svg"),
+        ],
+        { cwd: repoRoot, encoding: "utf8", env: process.env },
+      );
+
+      expect(result.status).toBe(1);
+      expect(fs.existsSync(path.join(tmpDir, "should-not-be-written.svg"))).toBe(false);
+    },
+    30_000,
+  );
+
+  it(
+    "exits non-zero when --glob is empty",
+    () => {
+      const cli = path.join(repoRoot, "dist", "bin", "index.js");
+
+      const result = spawnSync(process.execPath, [cli, "--glob", ""], {
+        cwd: repoRoot,
+        encoding: "utf8",
+        env: process.env,
+      });
+
+      expect(result.status).toBe(1);
+      expect(result.stdout).toContain("Missing --glob");
+    },
+    30_000,
+  );
 });
