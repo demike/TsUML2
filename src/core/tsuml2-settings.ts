@@ -61,6 +61,17 @@ export class TsUML2Settings {
      * show only exported types, classes, interfaces, enums
      */
     exportedTypesOnly = false;
+
+    /**
+     * literal diagram title shown above the diagram; takes precedence over titleFromPackageInfo
+     */
+    title?: string;
+
+    /**
+     * auto title `name@version` read from the package.json near the tsconfig (or cwd),
+     * resolved by createDiagram
+     */
+    titleFromPackageInfo = false;
 }
 
 /*
