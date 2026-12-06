@@ -4,7 +4,7 @@ import { postProcessSvg, Emitter, emit } from "./emitter";
 import { TsUML2Settings } from "./tsuml2-settings";
 import { FileDeclaration, TypeAlias } from "./model";
 import { parseAssociations } from "./parser";
-import { createEngine, declarationsOf, isExportedDeclaration, parseClasses, parseEnum, parseInterfaces, parseTypes } from "./parser/parser";
+import { createEngine, declarationsOf, isExportedDeclaration, normalizeGlobPatterns, parseClasses, parseEnum, parseInterfaces, parseTypes } from "./parser/parser";
 import type { ParseEngine } from "./parser/parser";
 import { MermaidTemplate } from "./renderer/mermaid-template";
 import { NomnomlTemplate } from "./renderer/nomnoml-template";
@@ -35,7 +35,9 @@ export function createParseEngine(settings: TsUML2Settings): ParseEngine {
 export function parseProject(settings: TsUML2Settings, engine?: ParseEngine): FileDeclaration[] {
   if (engine) {
     const settingsTsConfig = settings.tsconfig ? path.resolve(settings.tsconfig) : undefined;
-    if (engine.tsConfigPath !== settingsTsConfig || engine.glob !== settings.glob) {
+    const sameGlob =
+      normalizeGlobPatterns(engine.glob).join("\n") === normalizeGlobPatterns(settings.glob).join("\n");
+    if (engine.tsConfigPath !== settingsTsConfig || !sameGlob) {
       throw new Error("parse engine was created for a different tsconfig/glob; create a matching engine via createParseEngine(settings)");
     }
   }
