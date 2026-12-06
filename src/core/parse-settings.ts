@@ -2,14 +2,39 @@ import yargs from "yargs/yargs";
 import { hideBin } from "yargs/helpers";
 import { TsUML2Settings } from "./tsuml2-settings";
 import * as fs  from "fs";
+import {
+    createConsoleDiagnosticsCollector,
+    logger,
+    NullDiagnosticsCollector,
+    provideDiagnostics,
+} from "./diagnostics";
 
 
     /**
-     * parses a json file and merges in the provided options
-     * @param json 
+     * parses a json file and merges in the provided options.
+     * Only known settings keys are applied; unknown keys are warned about and
+     * ignored so typos don't vanish silently (and can't pollute the settings
+     * object or its prototype).
      */
-    function fromJSON(settings: TsUML2Settings, json: string) {
-        Object.assign(settings,JSON.parse(json));
+    function fromJSON(settings: TsUML2Settings, json: string, configPath: string) {
+        let parsed: unknown;
+        try {
+            parsed = JSON.parse(json);
+        } catch (err) {
+            throw new Error(`invalid JSON in config file ${configPath}: ${(err as Error).message}`);
+        }
+        if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+            throw new Error(`config file ${configPath} must contain a JSON object`);
+        }
+        const knownKeys = new Set(Object.keys(new TsUML2Settings()));
+        const target = settings as unknown as Record<string, unknown>;
+        for (const [key, value] of Object.entries(parsed)) {
+            if (!knownKeys.has(key)) {
+                logger().warn(`unknown config option "${key}" ignored`, { file: configPath });
+                continue;
+            }
+            target[key] = value;
+        }
     }
 
     export function parseSettingsFromArgs(settings: TsUML2Settings) {
@@ -80,9 +105,24 @@ import * as fs  from "fs";
         }).parseSync() as Partial<TsUML2Settings & { config: string}>;
 
         if (argv.config) {
-            //parse and apply the config file
-            const config = fs.readFileSync(argv.config).toString();
-            fromJSON(settings, config);
+            //parse and apply the config file. createDiagram installs its diagnostics
+            //collector later, so make config warnings visible now — unless the caller
+            //already provided a collector (tests/library), which we must not clobber.
+            const needsConsole = logger() === NullDiagnosticsCollector;
+            const previous = needsConsole ? provideDiagnostics(createConsoleDiagnosticsCollector()) : null;
+            try {
+                let config: string;
+                try {
+                    config = fs.readFileSync(argv.config).toString();
+                } catch (err) {
+                    throw new Error(`could not read config file ${argv.config}: ${(err as Error).message}`);
+                }
+                fromJSON(settings, config, argv.config);
+            } finally {
+                if (needsConsole) {
+                    provideDiagnostics(previous!);
+                }
+            }
         }
 
         if(argv.glob) {

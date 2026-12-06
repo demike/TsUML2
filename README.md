@@ -85,6 +85,9 @@ an example config.json could look like:
 
 > **_NOTE:_** command line arguments override those provided in config.json
 
+Unknown config options are reported as warnings and ignored (so typos don't vanish silently);
+unreadable or malformed config files fail with a clear error naming the file.
+
 ### Diagram title
 
 ```sh
