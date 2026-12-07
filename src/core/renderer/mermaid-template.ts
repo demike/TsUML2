@@ -1,5 +1,5 @@
 
-import { MemberAssociation, MethodDetails, PropertyDetails } from '../model';
+import { MemberAssociation, MethodDetails, ParameterDetails, PropertyDetails } from '../model';
 import { TsUML2Settings } from '../tsuml2-settings';
 import { Template } from './template';
 import { ModifierFlags } from 'typescript/ast';
@@ -81,12 +81,28 @@ export class  MermaidTemplate implements Template {
     }
 
     private methodTemplate(method: MethodDetails): string {
-        let retVal = method.name + "()";
+        let retVal = method.name + "(" + this.parametersTemplate(method.parameters) + ")";
         if (method.returnType && this.settings.propertyTypes) {
             retVal += " " + escapeMermaid(method.returnType);
         }
-    
+
         return this.applyModifiers(method.modifierFlags, retVal);
+    }
+
+    private parametersTemplate(parameters?: ParameterDetails[]): string {
+        if (!parameters?.length) {
+            return "";
+        }
+        return parameters.map((p) => {
+            let param = (p.rest ? "..." : "") + p.name;
+            if (p.optional) {
+                param += "?";
+            }
+            if (p.type && this.settings.propertyTypes) {
+                param += ": " + escapeMermaid(p.type);
+            }
+            return param;
+        }).join(", ");
     }
     
     private applyModifiers(modifierFlags: ModifierFlags, method: string): string {

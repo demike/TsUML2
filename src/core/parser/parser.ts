@@ -15,7 +15,7 @@ import {
 } from "typescript/ast/is";
 import { getCombinedModifierFlags } from "typescript/ast/utils";
 import { memoizeChecker } from "./checker-cache";
-import { PropertyDetails, MethodDetails, HeritageClause, HeritageClauseType, Interface, Clazz, Enum, TypeAlias } from "../model";
+import { PropertyDetails, MethodDetails, ParameterDetails, HeritageClause, HeritageClauseType, Interface, Clazz, Enum, TypeAlias } from "../model";
 import { logger } from "../diagnostics";
 
 export type ParserOptions = {
@@ -23,6 +23,8 @@ export type ParserOptions = {
     propertyTypes?: boolean;
     /** Whether member associations are requested (requires property typeIds + some heritage ids). */
     memberAssociations?: boolean;
+    /** Whether method parameters should be collected (their types follow propertyTypes). */
+    methodParameters?: boolean;
 };
 
 function shouldComputePropertyTypeString(options?: ParserOptions) {
@@ -184,7 +186,7 @@ export function parseClasses(classDeclaration: ClassDeclaration, engine: ParseEn
     // get/set accessors are not part of the property/method members; represent them as properties
     properties.push(...parseAccessors(members.filter(isGetAccessorDeclaration), members.filter(isSetAccessorDeclaration), engine, options));
 
-    const methods = methodDeclarations.map((m) => parseMethod(m, engine)).filter((p) => p !== undefined) as MethodDetails[];
+    const methods = methodDeclarations.map((m) => parseMethod(m, engine, options)).filter((p) => p !== undefined) as MethodDetails[];
 
     return new Clazz({
         name: className, properties, methods, id,
@@ -207,7 +209,7 @@ export function parseInterfaces(interfaceDeclaration: InterfaceDeclaration, engi
     }
 
     const properties = propertyDeclarations.map((p) => parseProperty(p, engine, options)).filter((p) => p !== undefined) as PropertyDetails[];
-    const methods = methodDeclarations.map((m) => parseMethod(m, engine)).filter((p) => p !== undefined) as MethodDetails[];
+    const methods = methodDeclarations.map((m) => parseMethod(m, engine, options)).filter((p) => p !== undefined) as MethodDetails[];
 
     return new Interface({
         name: interfaceName, properties, methods, id,
@@ -268,7 +270,7 @@ export function parseTypes(typeDeclaration: TypeAliasDeclaration, engine: ParseE
     }
 
     const properties = propertyDeclarations.map((p) => parseProperty(p, engine, options)).filter((p) => p !== undefined) as PropertyDetails[];
-    const methods = methodDeclarations.map((m) => parseMethod(m, engine)).filter((p) => p !== undefined) as MethodDetails[];
+    const methods = methodDeclarations.map((m) => parseMethod(m, engine, options)).filter((p) => p !== undefined) as MethodDetails[];
 
     if (literalNode) {
         const literalMembers = literalNode.members ?? [];
@@ -383,7 +385,7 @@ function getSignatureReturnType(decl: MethodDeclaration | MethodSignatureDeclara
     return signatures.length ? checker.getReturnTypeOfSignature(signatures[0]) : undefined;
 }
 
-function parseMethod(methodDeclaration: MethodDeclaration | MethodSignatureDeclaration, engine: ParseEngine): MethodDetails | undefined {
+function parseMethod(methodDeclaration: MethodDeclaration | MethodSignatureDeclaration, engine: ParseEngine, options?: ParserOptions): MethodDetails | undefined {
     const { checker } = engine;
     const sym = checker.getSymbolOfDeclaration(methodDeclaration);
     if (sym) {
@@ -391,8 +393,35 @@ function parseMethod(methodDeclaration: MethodDeclaration | MethodSignatureDecla
             modifierFlags: getCombinedModifierFlags(methodDeclaration),
             name: sym.name,
             returnType: getTypeAsString(getSignatureReturnType(methodDeclaration, engine), engine),
+            parameters: options?.methodParameters
+                ? parseParameters(methodDeclaration.parameters ?? [], engine, options)
+                : undefined,
         };
     }
+}
+
+function parseParameters(parameters: readonly ParameterDeclaration[], engine: ParseEngine, options?: ParserOptions): ParameterDetails[] {
+    const { checker } = engine;
+    const includeTypeString = shouldComputePropertyTypeString(options);
+    return parameters.map((param) => {
+        const sym = checker.getSymbolOfDeclaration(param);
+        // a default value makes a parameter effectively optional too
+        const optional = hasQuestionToken(param) || param.initializer !== undefined;
+        let type: string | undefined;
+        if (includeTypeString && sym) {
+            type = getTypeAsString(checker.getTypeOfSymbolAtLocation(sym, param), engine);
+            if (optional && type?.endsWith(optParameterEnding)) {
+                // optional parameter `p?: number` resolves to "number | undefined"; keep it compact
+                type = type.slice(0, type.length - optParameterEnding.length);
+            }
+        }
+        return {
+            name: (param.name as { text?: string }).text ?? sym?.name ?? "arg",
+            type,
+            optional,
+            rest: param.dotDotDotToken !== undefined,
+        };
+    });
 }
 
 export function parseEnum(enumDeclaration: EnumDeclaration, engine: ParseEngine) {

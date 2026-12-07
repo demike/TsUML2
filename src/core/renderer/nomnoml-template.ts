@@ -1,4 +1,4 @@
-import { PropertyDetails, MethodDetails, MemberAssociation} from "../model";
+import { PropertyDetails, MethodDetails, ParameterDetails, MemberAssociation} from "../model";
 import { ModifierFlags } from "typescript/ast";
 import { TsUML2Settings } from "../tsuml2-settings";
 import { Template } from "./template";
@@ -50,15 +50,31 @@ export class NomnomlTemplate implements Template {
     }
 
     private methodTemplate(method: MethodDetails): string {
-        let retVal = escapeNomnoml(method.name) + "()";
+        let retVal = escapeNomnoml(method.name) + "(" + this.parametersTemplate(method.parameters) + ")";
         if (method.returnType && this.settings.propertyTypes) {
             retVal += ": " + escapeNomnoml(method.returnType);
         }
-    
+
         retVal = this.modifierTemplate(method.modifierFlags) + retVal;
-    
+
         return retVal;
-    } 
+    }
+
+    private parametersTemplate(parameters?: ParameterDetails[]): string {
+        if (!parameters?.length) {
+            return "";
+        }
+        return parameters.map((p) => {
+            let param = (p.rest ? "..." : "") + escapeNomnoml(p.name);
+            if (p.optional) {
+                param += "?";
+            }
+            if (p.type && this.settings.propertyTypes) {
+                param += ": " + escapeNomnoml(p.type);
+            }
+            return param;
+        }).join(", ");
+    }
     
     private propertyTemplate(property: PropertyDetails): string {
     

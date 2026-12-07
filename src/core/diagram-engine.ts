@@ -46,6 +46,7 @@ export function parseProject(settings: TsUML2Settings, engine?: ParseEngine): Fi
     const parserOptions = {
       propertyTypes: settings.propertyTypes,
       memberAssociations: settings.memberAssociations,
+      methodParameters: settings.methodParameters,
     };
 
     const declarations: FileDeclaration[] = ownEngine.sourceFiles.map((file) => {

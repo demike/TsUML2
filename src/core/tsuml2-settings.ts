@@ -59,6 +59,11 @@ export class TsUML2Settings {
     memberAssociations = false;
 
     /**
+     * show method parameters; their types follow propertyTypes
+     */
+    methodParameters = false;
+
+    /**
      * show only exported types, classes, interfaces, enums
      */
     exportedTypesOnly = false;
