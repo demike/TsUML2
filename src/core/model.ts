@@ -7,10 +7,20 @@ export interface MemberDetails {
     name: string;
 }
 
+export interface ParameterDetails {
+    name: string;
+    type?: string;
+    optional: boolean;
+    /** rest parameter (...args) */
+    rest: boolean;
+}
+
 export interface MethodDetails extends MemberDetails{
  
     returnType?: string;
     returnTypeIds?: string[];
+    /** present only when settings.methodParameters is enabled */
+    parameters?: ParameterDetails[];
 }
 
 export interface PropertyDetails extends MemberDetails {

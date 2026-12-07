@@ -52,7 +52,7 @@ tsuml2 --glob './src/**/*.ts' --glob './examples/**/*.ts'
                             multiple patterns                 [array] [required]
       --tsconfig            the path to tsconfig.json file
   -o, --outFile             the path to the output file     [default: "out.svg"]
-      --propertyTypes       show property types and method return types
+      --propertyTypes       show property types and method parameter/return types
                                                        [boolean] [default: true]
       --modifiers           show modifiers like public,protected,private,static
                                                        [boolean] [default: true]
@@ -69,6 +69,8 @@ tsuml2 --glob './src/**/*.ts' --glob './examples/**/*.ts'
       --outMermaidDsl       the path to the output mermaid DSL file     [string]
   -m, --memberAssociations  show associations between classes, interfaces, types
                             and their member types    [boolean] [default: false]
+      --methodParameters    show method parameters (their types follow
+                            --propertyTypes)         [boolean] [default: false]
       --exportedTypesOnly   show only exported types, classes, interfaces, enums
                                                       [boolean] [default: false]
       --title               diagram title (takes precedence over

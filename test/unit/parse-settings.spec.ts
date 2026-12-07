@@ -203,6 +203,20 @@ describe("parseSettingsFromArgs", () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
+  it("parses --methodParameters as a boolean flag, defaulting to false", async () => {
+    process.argv = ["node", "tsuml2", "--glob", "./src/**/*.ts"];
+
+    const parseSettingsFromArgs = await loadParser();
+    const settings = new TsUML2Settings();
+    parseSettingsFromArgs(settings);
+    expect(settings.methodParameters).toBe(false);
+
+    process.argv = ["node", "tsuml2", "--glob", "./src/**/*.ts", "--methodParameters"];
+    const settings2 = new TsUML2Settings();
+    parseSettingsFromArgs(settings2);
+    expect(settings2.methodParameters).toBe(true);
+  });
+
   it("parses repeated nomnoml/mermaid lines as arrays", async () => {
     process.argv = [
       "node",

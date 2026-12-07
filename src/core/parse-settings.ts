@@ -55,7 +55,7 @@ import {
             default: settings.outFile,
         }).option('propertyTypes', {
             default: settings.propertyTypes,
-            describe: "show property types and method return types",
+            describe: "show property types and method parameter/return types",
             boolean: true
         }).option('modifiers', {
             default: settings.modifiers,
@@ -87,6 +87,11 @@ import {
             boolean: true,
             required: false,
             default: settings.memberAssociations
+        }).option('methodParameters', {
+            describe: "show method parameters (their types follow --propertyTypes)",
+            boolean: true,
+            required: false,
+            default: settings.methodParameters
         }).option('exportedTypesOnly', {
             describe: "show only exported types, classes, interfaces, enums",
             boolean: true,
@@ -169,6 +174,10 @@ import {
 
         if(argv.memberAssociations != null && !(parser.parsed as any).defaulted.memberAssociations) {
             settings.memberAssociations = argv.memberAssociations;
+        }
+
+        if(argv.methodParameters != null && !(parser.parsed as any).defaulted.methodParameters) {
+            settings.methodParameters = argv.methodParameters;
         }
 
         if(argv.exportedTypesOnly != null && !(parser.parsed as any).defaulted.exportedTypesOnly) {
