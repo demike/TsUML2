@@ -319,6 +319,39 @@ Viking~WT~<|--MagicViking
 Viking~WT~  --  Gender
 ```
 
+### Embedding in your docs
+
+The mermaid DSL is markdown-ready: wrap it in a ` ```mermaid ` fence and GitHub (and other
+mermaid-aware viewers) render it inline. To write a standalone markdown file — or to refresh
+a diagram inside an existing document such as a README — compose the public API:
+
+```js
+const { createParseEngine, parseProject, getMermaidDSL, TsUML2Settings } = require('tsuml2');
+const fs = require('fs');
+
+const settings = new TsUML2Settings();
+settings.glob = './src/**/*.ts';
+
+const engine = createParseEngine(settings); // pay startup once
+try {
+  const dsl = getMermaidDSL(parseProject(settings, engine), settings);
+  const block = '```mermaid\n' + dsl + '\n```';
+
+  // a standalone markdown file
+  fs.writeFileSync('./docs/architecture.md', '# Architecture\n\n' + block + '\n');
+
+  // or refresh a marked block in an existing README:
+  // surround the old diagram with <!-- tsuml2:start --> and <!-- tsuml2:end -->
+  const readme = fs.readFileSync('./README.md', 'utf8');
+  fs.writeFileSync('./README.md', readme.replace(
+    /<!-- tsuml2:start -->[\s\S]*?<!-- tsuml2:end -->/,
+    '<!-- tsuml2:start -->\n' + block + '\n<!-- tsuml2:end -->'
+  ));
+} finally {
+  engine.dispose();
+}
+```
+
 ## Usage in Node Applications:
 
 
