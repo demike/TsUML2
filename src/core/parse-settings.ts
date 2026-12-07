@@ -16,8 +16,9 @@ import * as fs  from "fs";
         const parser = yargs(hideBin(process.argv));
 
         const argv = parser.option('glob', {
-            describe: "pattern to match the source files (i.e.: ./src/**/*.ts)",
+            describe: "pattern(s) to match the source files (i.e.: ./src/**/*.ts); repeat --glob to include multiple patterns",
             alias: "g",
+            array: true,
             string: true,
             required: true
         }).option('tsconfig',{
@@ -77,7 +78,7 @@ import * as fs  from "fs";
         }).option('config', {
             describe: "path to a json config file (command line options can be provided as keys in it)",
             string: true
-        }).parseSync() as Partial<TsUML2Settings & { config: string}>;
+        }).parseSync() as Partial<Omit<TsUML2Settings, "glob"> & { glob: string[], config: string}>;
 
         if (argv.config) {
             //parse and apply the config file
@@ -86,7 +87,8 @@ import * as fs  from "fs";
         }
 
         if(argv.glob) {
-            settings.glob = argv.glob;
+            // drop empty patterns so `--glob ""` still reads as "missing glob" downstream
+            settings.glob = argv.glob.filter((g) => g.length > 0);
         }
 
         if(argv.tsconfig && !(parser.parsed as any).defaulted.tsconfig) {

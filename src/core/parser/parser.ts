@@ -45,12 +45,24 @@ export type ParseEngine = {
     /** resolved tsconfig path the engine was created for (undefined when none) */
     readonly tsConfigPath?: string;
     /** glob the engine was created for (undefined when none) */
-    readonly glob?: string;
+    readonly glob?: string | string[];
     dispose(): void;
 };
 
-function expandGlob(glob: string): string[] {
-    return globSync(glob.replace(/\\/g, "/"), { cwd: process.cwd() }).map((f) => path.resolve(f));
+/** Normalizes glob input to a sorted, deduped list of non-empty patterns. */
+export function normalizeGlobPatterns(glob: string | string[] | undefined): string[] {
+    const patterns = glob === undefined ? [] : Array.isArray(glob) ? glob : [glob];
+    return [...new Set(patterns.filter((p) => p.length > 0))].sort();
+}
+
+function expandGlob(patterns: string[]): string[] {
+    const files = new Set<string>();
+    for (const pattern of patterns) {
+        for (const f of globSync(pattern.replace(/\\/g, "/"), { cwd: process.cwd() })) {
+            files.add(path.resolve(f));
+        }
+    }
+    return [...files];
 }
 
 /**
@@ -58,13 +70,14 @@ function expandGlob(glob: string): string[] {
  * - with a glob: the glob files are the program roots (tsconfig supplies options only)
  * - without a glob: the tsconfig's configured project is used
  */
-export function createEngine(tsConfigPath?: string, sourceFilesPathsGlob?: string): ParseEngine {
+export function createEngine(tsConfigPath?: string, sourceFilesPathsGlob?: string | string[]): ParseEngine {
     const api = new API();
     let snapshot: ReturnType<API["createSnapshot"]> | undefined;
     try {
         let program: Program;
         let project: Project;
-        const globFiles = sourceFilesPathsGlob ? expandGlob(sourceFilesPathsGlob) : undefined;
+        const patterns = normalizeGlobPatterns(sourceFilesPathsGlob);
+        const globFiles = patterns.length ? expandGlob(patterns) : undefined;
 
         if (globFiles) {
             const compilerOptions = tsConfigPath ? api.parseConfigFile(path.resolve(tsConfigPath)).options : {};

@@ -1,9 +1,10 @@
 export class TsUML2Settings {
     /**
-     * the glob pattern defining a scope for typescript files to include (i.e.: a subfolder of the project)
+     * the glob pattern(s) defining a scope for typescript files to include (i.e.: a subfolder of the project);
+     * multiple patterns include the union of their matches. Empty means the tsconfig's configured project.
      * required
      */
-    glob: string = ""; 
+    glob: string | string[] = "";
 
     /**
      * the path to the tsconfig.json file

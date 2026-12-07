@@ -57,10 +57,57 @@ describe("parseSettingsFromArgs", () => {
     const settings = new TsUML2Settings();
     parseSettingsFromArgs(settings);
 
-    expect(settings.glob).toBe("./from-cli/**/*.ts");
+    expect(settings.glob).toEqual(["./from-cli/**/*.ts"]);
     expect(settings.modifiers).toBe(true);
     expect(settings.propertyTypes).toBe(true);
     expect(settings.memberAssociations).toBe(true);
+
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it("accumulates repeated --glob patterns", async () => {
+    process.argv = [
+      "node",
+      "tsuml2",
+      "--glob",
+      "./src/**/*.ts",
+      "--glob",
+      "./examples/**/*.ts",
+    ];
+
+    const parseSettingsFromArgs = await loadParser();
+    const settings = new TsUML2Settings();
+    parseSettingsFromArgs(settings);
+
+    expect(settings.glob).toEqual(["./src/**/*.ts", "./examples/**/*.ts"]);
+  });
+
+  it("drops empty --glob patterns so the missing-glob check still fires", async () => {
+    process.argv = ["node", "tsuml2", "--glob", ""];
+
+    const parseSettingsFromArgs = await loadParser();
+    const settings = new TsUML2Settings();
+    parseSettingsFromArgs(settings);
+
+    expect(settings.glob).toEqual([]);
+  });
+
+  it("merges a glob array from config.json and allows CLI args to override", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tsuml2-parse-settings-"));
+    const configPath = path.join(tmpDir, "config.json");
+    fs.writeFileSync(
+      configPath,
+      JSON.stringify({ glob: ["./from-config/**/*.ts", "./lib/**/*.ts"] }),
+      "utf8",
+    );
+
+    process.argv = ["node", "tsuml2", "--config", configPath, "--glob", "./from-cli/**/*.ts"];
+
+    const parseSettingsFromArgs = await loadParser();
+    const settings = new TsUML2Settings();
+    parseSettingsFromArgs(settings);
+
+    expect(settings.glob).toEqual(["./from-cli/**/*.ts"]);
 
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });

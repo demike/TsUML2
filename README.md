@@ -38,12 +38,18 @@ tsuml2 --glob './src/**/!(*.d|*.spec).ts'
 > **_NOTE:_** Use **single quotes** around the glob. In bash, `!` inside double quotes triggers
 > history expansion (`bash: !: event not found`). Single quotes (or escaping `\!`) avoid this.
 
+To include files from several folders, repeat `--glob` (the diagram covers the union of all matches):
+```sh
+tsuml2 --glob './src/**/*.ts' --glob './examples/**/*.ts'
+```
+
 ### Options
 ```
       --help                Show help                                  [boolean]
       --version             Show version number                        [boolean]
-  -g, --glob                pattern to match the source files (i.e.:
-                            ./src/**/*.ts)                   [string] [required]
+  -g, --glob                pattern(s) to match the source files (i.e.:
+                            ./src/**/*.ts); repeat --glob to include
+                            multiple patterns                 [array] [required]
       --tsconfig            the path to tsconfig.json file
   -o, --outFile             the path to the output file     [default: "out.svg"]
       --propertyTypes       show property types and method return types
@@ -82,6 +88,7 @@ an example config.json could look like:
   "nomnoml": ["#arrowSize: 1.5","#.interface: fill=#8f8 dashed"]
 }
 ```
+`glob` also accepts an array of patterns: `"glob": ["./src/**/*.ts", "./examples/**/*.ts"]`
 
 > **_NOTE:_** command line arguments override those provided in config.json
 
