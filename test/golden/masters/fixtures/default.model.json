@@ -3,8 +3,10 @@
     {
       "classes": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/test/golden/fixtures/composites\".Company",
+          "line": 7,
           "methods": [],
           "name": "Company",
           "properties": [
@@ -26,8 +28,10 @@
           "sourceFilePath": "<root>/test/golden/fixtures/composites.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/test/golden/fixtures/composites\".Gallery",
+          "line": 15,
           "methods": [
             {
               "modifierFlags": 0,
@@ -109,6 +113,7 @@
           "sourceFilePath": "<root>/test/golden/fixtures/composites.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "Hidden",
@@ -119,6 +124,7 @@
             }
           ],
           "id": "\"<root>/test/golden/fixtures/composites\".Hidden",
+          "line": 34,
           "methods": [],
           "name": "Hidden",
           "properties": [
@@ -133,8 +139,10 @@
           "sourceFilePath": "<root>/test/golden/fixtures/composites.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/test/golden/fixtures/composites\".Wrapper",
+          "line": 38,
           "methods": [],
           "name": "Wrapper",
           "properties": [
@@ -189,6 +197,7 @@
       ],
       "interfaces": [
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "Employee",
@@ -199,6 +208,7 @@
             }
           ],
           "id": "\"<root>/test/golden/fixtures/composites\".Employee",
+          "line": 3,
           "methods": [],
           "name": "Employee",
           "properties": [
@@ -215,6 +225,7 @@
       ],
       "types": [
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "NamedAndAged",
@@ -232,6 +243,7 @@
             }
           ],
           "id": "\"<root>/test/golden/fixtures/composites\".NamedAndAged",
+          "line": 13,
           "methods": [],
           "name": "NamedAndAged",
           "properties": [],
@@ -242,8 +254,10 @@
     {
       "classes": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/test/golden/fixtures/shapes\".Shape",
+          "line": 19,
           "methods": [
             {
               "modifierFlags": 64,
@@ -276,6 +290,7 @@
           "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "Circle",
@@ -286,6 +301,7 @@
             }
           ],
           "id": "\"<root>/test/golden/fixtures/shapes\".Circle",
+          "line": 28,
           "methods": [
             {
               "modifierFlags": 0,
@@ -313,8 +329,10 @@
           "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/test/golden/fixtures/shapes\".LinkedNode",
+          "line": 38,
           "methods": [],
           "name": "LinkedNode",
           "properties": [
@@ -338,12 +356,14 @@
       ],
       "enums": [
         {
+          "column": 1,
           "id": "\"<root>/test/golden/fixtures/shapes\".Color",
           "items": [
             "Red",
             "Green",
             "Blue"
           ],
+          "line": 13,
           "name": "Color",
           "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
         }
@@ -378,8 +398,10 @@
       ],
       "interfaces": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/test/golden/fixtures/shapes\".Named",
+          "line": 1,
           "methods": [],
           "name": "Named",
           "properties": [
@@ -394,8 +416,10 @@
           "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/test/golden/fixtures/shapes\".Aged",
+          "line": 5,
           "methods": [],
           "name": "Aged",
           "properties": [
@@ -410,6 +434,7 @@
           "sourceFilePath": "<root>/test/golden/fixtures/shapes.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "Person",
@@ -427,6 +452,7 @@
             }
           ],
           "id": "\"<root>/test/golden/fixtures/shapes\".Person",
+          "line": 9,
           "methods": [],
           "name": "Person",
           "properties": [

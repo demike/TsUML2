@@ -49,6 +49,40 @@ export class TsUML2Settings {
     outMermaidDsl: string = "";
 
     /**
+     * output file containing the agent-facing declaration model JSON; "-" writes to stdout.
+     * Enables member-association computation so relations carry target files.
+     */
+    outJson: string = "";
+
+    /**
+     * output file containing the declaration sketch (TypeScript declaration syntax,
+     * stripped of bodies, with file:line comments); "-" writes to stdout. The primary
+     * fluent artifact for agent reading; not a compilable .d.ts.
+     */
+    outDts: string = "";
+
+    /**
+     * focus type name(s) for neighborhood scoping; repeat to union several neighborhoods.
+     * Exact, case-sensitive; generics match by base name (Viking matches Viking<WT>).
+     */
+    focus: string[] = [];
+
+    /**
+     * relationship hops around each focus type (0 = focus only); used with focus
+     */
+    depth: number = 1;
+
+    /**
+     * restrict output to these kinds: class, interface, enum, type (empty = all)
+     */
+    kinds: string[] = [];
+
+    /**
+     * glob pattern(s) of files to exclude from the output (same semantics as glob)
+     */
+    exclude: string[] = [];
+
+    /**
      * mermaid layouting and styling options
      */
     mermaid: string[] = [];

@@ -1,0 +1,750 @@
+{
+  "schemaVersion": 1,
+  "types": [
+    {
+      "column": 1,
+      "file": "<root>/src/demo/accessors.ts",
+      "kind": "class",
+      "line": 3,
+      "members": [
+        {
+          "kind": "property",
+          "name": "_name",
+          "visibility": "private"
+        },
+        {
+          "kind": "property",
+          "name": "_count",
+          "static": true,
+          "visibility": "private"
+        },
+        {
+          "kind": "property",
+          "name": "name",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "count",
+          "static": true,
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "secret",
+          "visibility": "protected"
+        }
+      ],
+      "name": "Dojo"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/equipment.ts",
+      "kind": "class",
+      "line": 4,
+      "members": [
+        {
+          "kind": "property",
+          "name": "id",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "name",
+          "optional": true,
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "content",
+          "optional": true,
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "mount",
+          "type": "void",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "unmount",
+          "type": "void",
+          "visibility": "public"
+        }
+      ],
+      "name": "EquipmentPart<T>",
+      "relations": [
+        {
+          "kind": "implements",
+          "target": "Mountable<T>"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/escaping.ts",
+      "kind": "class",
+      "line": 3,
+      "members": [
+        {
+          "kind": "property",
+          "name": "pages",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "onCast",
+          "visibility": "public"
+        }
+      ],
+      "name": "SpellBook"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/interfaces.ts",
+      "kind": "interface",
+      "line": 1,
+      "members": [
+        {
+          "kind": "method",
+          "name": "tryHit",
+          "type": "boolean",
+          "visibility": "public"
+        }
+      ],
+      "name": "Weapon"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/interfaces.ts",
+      "kind": "interface",
+      "line": 5,
+      "members": [
+        {
+          "kind": "property",
+          "name": "name",
+          "visibility": "public"
+        }
+      ],
+      "name": "Named"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/interfaces.ts",
+      "kind": "interface",
+      "line": 9,
+      "members": [
+        {
+          "kind": "property",
+          "name": "kind",
+          "visibility": "public"
+        }
+      ],
+      "name": "Magic"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/interfaces.ts",
+      "kind": "interface",
+      "line": 24,
+      "members": [
+        {
+          "kind": "method",
+          "name": "paintItBlack",
+          "type": "boolean",
+          "visibility": "public"
+        }
+      ],
+      "name": "BlackMagic",
+      "relations": [
+        {
+          "kind": "implements",
+          "target": "Magic"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/interfaces.ts",
+      "kind": "interface",
+      "line": 28,
+      "members": [
+        {
+          "kind": "property",
+          "name": "magic",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "tryMagicHit",
+          "type": "boolean",
+          "visibility": "public"
+        }
+      ],
+      "name": "MagicWeapon<MT>",
+      "relations": [
+        {
+          "kind": "implements",
+          "target": "Weapon"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/interfaces.ts",
+      "kind": "interface",
+      "line": 33,
+      "name": "BlackMagicWeapon",
+      "relations": [
+        {
+          "kind": "implements",
+          "target": "MagicWeapon<MT>"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/interfaces.ts",
+      "kind": "interface",
+      "line": 43,
+      "members": [
+        {
+          "kind": "property",
+          "name": "id",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "value",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "description",
+          "optional": true,
+          "visibility": "public"
+        }
+      ],
+      "name": "Attribute<T>"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/interfaces.ts",
+      "kind": "interface",
+      "line": 50,
+      "members": [
+        {
+          "kind": "method",
+          "name": "mount",
+          "type": "void",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "unmount",
+          "type": "void",
+          "visibility": "public"
+        }
+      ],
+      "name": "Mountable<T>"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/interfaces.ts",
+      "items": [
+        "Male",
+        "Female",
+        "Else"
+      ],
+      "kind": "enum",
+      "line": 37,
+      "name": "Gender"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/interfaces.ts",
+      "kind": "type",
+      "line": 13,
+      "members": [
+        {
+          "kind": "property",
+          "name": "fire",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "water",
+          "visibility": "public"
+        }
+      ],
+      "name": "MagicDurability"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/interfaces.ts",
+      "kind": "type",
+      "line": 18,
+      "members": [
+        {
+          "kind": "property",
+          "name": "durability",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "magicDurability",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "refresh",
+          "type": "void",
+          "visibility": "public"
+        }
+      ],
+      "name": "Durable"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/intersections.ts",
+      "kind": "type",
+      "line": 5,
+      "members": [
+        {
+          "kind": "property",
+          "name": "enchantment",
+          "visibility": "public"
+        }
+      ],
+      "name": "EnchantedDurability",
+      "relations": [
+        {
+          "kind": "implements",
+          "target": "Durable"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/intersections.ts",
+      "kind": "type",
+      "line": 9,
+      "members": [
+        {
+          "kind": "property",
+          "name": "reinforcement",
+          "visibility": "public"
+        }
+      ],
+      "name": "Reinforced",
+      "relations": [
+        {
+          "kind": "implements",
+          "target": "EnchantedDurability"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/katana.ts",
+      "kind": "class",
+      "line": 4,
+      "members": [
+        {
+          "kind": "property",
+          "name": "damage",
+          "visibility": "protected"
+        },
+        {
+          "kind": "property",
+          "name": "durability",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "magicDurability",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "attributes",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "refresh",
+          "type": "void",
+          "visibility": "public"
+        }
+      ],
+      "name": "BaseWeapon",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": "EquipmentPart<T>"
+        },
+        {
+          "kind": "implements",
+          "target": "Durable"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/katana.ts",
+      "kind": "class",
+      "line": 17,
+      "members": [
+        {
+          "kind": "property",
+          "name": "name",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "tryHit",
+          "type": "boolean",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "doIt",
+          "type": "void",
+          "visibility": "public"
+        }
+      ],
+      "name": "Katana",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": "BaseWeapon"
+        },
+        {
+          "kind": "implements",
+          "target": "Weapon"
+        },
+        {
+          "kind": "implements",
+          "target": "Named"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/katana.ts",
+      "kind": "class",
+      "line": 26,
+      "members": [
+        {
+          "kind": "property",
+          "name": "magic",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "tryMagicHit",
+          "type": "boolean",
+          "visibility": "public"
+        }
+      ],
+      "name": "MagicKatana<MT>",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": "Katana"
+        },
+        {
+          "kind": "implements",
+          "target": "MagicWeapon<MT>"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/katana.ts",
+      "kind": "class",
+      "line": 38,
+      "members": [
+        {
+          "kind": "method",
+          "name": "tryBlackMagicHit",
+          "type": "boolean",
+          "visibility": "public"
+        }
+      ],
+      "name": "BlackMagicKatana",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": "MagicKatana<MT>"
+        },
+        {
+          "kind": "implements",
+          "target": "MagicWeapon<BlackMagic>"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/katana.ts",
+      "kind": "interface",
+      "line": 46,
+      "members": [
+        {
+          "kind": "property",
+          "name": "default",
+          "visibility": "public"
+        }
+      ],
+      "name": "AttributeWithDefault<T>",
+      "relations": [
+        {
+          "kind": "implements",
+          "target": "Attribute<T>"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/mapped-types.ts",
+      "kind": "class",
+      "line": 16,
+      "members": [
+        {
+          "kind": "property",
+          "name": "canStrike",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "canDodge",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "canParry",
+          "type": "boolean",
+          "visibility": "public"
+        }
+      ],
+      "name": "Gladiator",
+      "relations": [
+        {
+          "kind": "implements",
+          "target": "SkillFlags"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/mapped-types.ts",
+      "kind": "interface",
+      "line": 3,
+      "members": [
+        {
+          "kind": "method",
+          "name": "strike",
+          "type": "void",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "dodge",
+          "type": "void",
+          "visibility": "public"
+        }
+      ],
+      "name": "Skill"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/mapped-types.ts",
+      "kind": "type",
+      "line": 8,
+      "members": [
+        {
+          "kind": "method",
+          "name": "canParry",
+          "type": "boolean",
+          "visibility": "public"
+        }
+      ],
+      "name": "SkillFlags"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/ninja.ts",
+      "kind": "class",
+      "line": 8,
+      "members": [
+        {
+          "kind": "property",
+          "name": "gender",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "IdCnt",
+          "static": true,
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "position",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "_weapon",
+          "visibility": "private"
+        },
+        {
+          "kind": "property",
+          "name": "secondaryWeapon",
+          "optional": true,
+          "visibility": "protected"
+        },
+        {
+          "kind": "property",
+          "name": "blockade",
+          "optional": true,
+          "visibility": "private"
+        },
+        {
+          "kind": "property",
+          "name": "id",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "fight",
+          "type": "boolean",
+          "visibility": "public"
+        }
+      ],
+      "name": "Ninja"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/ninja.ts",
+      "kind": "interface",
+      "line": 3,
+      "members": [
+        {
+          "kind": "property",
+          "name": "magic",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "physical",
+          "visibility": "public"
+        }
+      ],
+      "name": "Blockade"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/viking.ts",
+      "kind": "class",
+      "line": 6,
+      "members": [
+        {
+          "kind": "property",
+          "name": "age",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "gender",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "weapon",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "secondaryWeapon",
+          "optional": true,
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "bag",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "fight",
+          "type": "boolean",
+          "visibility": "public"
+        }
+      ],
+      "name": "Viking<WT>"
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/viking.ts",
+      "kind": "class",
+      "line": 22,
+      "members": [
+        {
+          "kind": "property",
+          "name": "belt",
+          "optional": true,
+          "visibility": "public"
+        }
+      ],
+      "name": "UberViking<WT>",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": "Viking<WT>"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/viking.ts",
+      "kind": "class",
+      "line": 26,
+      "name": "VikingWithKatana",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": "Viking<WT>"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/src/demo/viking.ts",
+      "kind": "class",
+      "line": 31,
+      "members": [
+        {
+          "kind": "property",
+          "name": "secondaryWeapon",
+          "optional": true,
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "superMagic[Name]",
+          "optional": true,
+          "visibility": "public"
+        }
+      ],
+      "name": "MagicViking",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": "Viking<WT>"
+        }
+      ]
+    }
+  ]
+}

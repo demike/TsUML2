@@ -3,8 +3,10 @@
     {
       "classes": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/accessors\".Dojo",
+          "line": 3,
           "methods": [],
           "name": "Dojo",
           "properties": [
@@ -56,6 +58,7 @@
     {
       "classes": [
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "EquipmentPart<T>",
@@ -66,6 +69,7 @@
             }
           ],
           "id": "\"<root>/src/demo/equipment\".EquipmentPart",
+          "line": 4,
           "methods": [
             {
               "modifierFlags": 0,
@@ -124,8 +128,10 @@
     {
       "classes": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/escaping\".SpellBook",
+          "line": 3,
           "methods": [],
           "name": "SpellBook",
           "properties": [
@@ -157,12 +163,14 @@
       "classes": [],
       "enums": [
         {
+          "column": 1,
           "id": "\"<root>/src/demo/interfaces\".Gender",
           "items": [
             "Male",
             "Female",
             "Else"
           ],
+          "line": 37,
           "name": "Gender",
           "sourceFilePath": "<root>/src/demo/interfaces.ts"
         }
@@ -199,8 +207,10 @@
       ],
       "interfaces": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/interfaces\".Weapon",
+          "line": 1,
           "methods": [
             {
               "modifierFlags": 0,
@@ -213,8 +223,10 @@
           "sourceFilePath": "<root>/src/demo/interfaces.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/interfaces\".Named",
+          "line": 5,
           "methods": [],
           "name": "Named",
           "properties": [
@@ -229,8 +241,10 @@
           "sourceFilePath": "<root>/src/demo/interfaces.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/interfaces\".Magic",
+          "line": 9,
           "methods": [],
           "name": "Magic",
           "properties": [
@@ -245,6 +259,7 @@
           "sourceFilePath": "<root>/src/demo/interfaces.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "BlackMagic",
@@ -255,6 +270,7 @@
             }
           ],
           "id": "\"<root>/src/demo/interfaces\".BlackMagic",
+          "line": 24,
           "methods": [
             {
               "modifierFlags": 0,
@@ -267,6 +283,7 @@
           "sourceFilePath": "<root>/src/demo/interfaces.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "MagicWeapon<MT>",
@@ -277,6 +294,7 @@
             }
           ],
           "id": "\"<root>/src/demo/interfaces\".MagicWeapon",
+          "line": 28,
           "methods": [
             {
               "modifierFlags": 0,
@@ -297,6 +315,7 @@
           "sourceFilePath": "<root>/src/demo/interfaces.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "BlackMagicWeapon",
@@ -307,14 +326,17 @@
             }
           ],
           "id": "\"<root>/src/demo/interfaces\".BlackMagicWeapon",
+          "line": 33,
           "methods": [],
           "name": "BlackMagicWeapon",
           "properties": [],
           "sourceFilePath": "<root>/src/demo/interfaces.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/interfaces\".Attribute",
+          "line": 43,
           "methods": [],
           "name": "Attribute<T>",
           "properties": [
@@ -343,8 +365,10 @@
           "sourceFilePath": "<root>/src/demo/interfaces.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/interfaces\".Mountable",
+          "line": 50,
           "methods": [
             {
               "modifierFlags": 0,
@@ -364,8 +388,10 @@
       ],
       "types": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/interfaces\".MagicDurability",
+          "line": 13,
           "methods": [],
           "name": "MagicDurability",
           "properties": [
@@ -387,8 +413,10 @@
           "sourceFilePath": "<root>/src/demo/interfaces.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/interfaces\".Durable",
+          "line": 18,
           "methods": [
             {
               "modifierFlags": 0,
@@ -444,6 +472,7 @@
       "interfaces": [],
       "types": [
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "EnchantedDurability",
@@ -454,6 +483,7 @@
             }
           ],
           "id": "\"<root>/src/demo/intersections\".EnchantedDurability",
+          "line": 5,
           "methods": [],
           "name": "EnchantedDurability",
           "properties": [
@@ -468,6 +498,7 @@
           "sourceFilePath": "<root>/src/demo/intersections.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "Reinforced",
@@ -478,6 +509,7 @@
             }
           ],
           "id": "\"<root>/src/demo/intersections\".Reinforced",
+          "line": 9,
           "methods": [],
           "name": "Reinforced",
           "properties": [
@@ -496,6 +528,7 @@
     {
       "classes": [
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "BaseWeapon",
@@ -513,6 +546,7 @@
             }
           ],
           "id": "\"<root>/src/demo/katana\".BaseWeapon",
+          "line": 4,
           "methods": [
             {
               "modifierFlags": 0,
@@ -554,6 +588,7 @@
           "sourceFilePath": "<root>/src/demo/katana.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "Katana",
@@ -578,6 +613,7 @@
             }
           ],
           "id": "\"<root>/src/demo/katana\".Katana",
+          "line": 17,
           "methods": [
             {
               "modifierFlags": 1,
@@ -603,6 +639,7 @@
           "sourceFilePath": "<root>/src/demo/katana.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "MagicKatana<MT>",
@@ -620,6 +657,7 @@
             }
           ],
           "id": "\"<root>/src/demo/katana\".MagicKatana",
+          "line": 26,
           "methods": [
             {
               "modifierFlags": 0,
@@ -640,6 +678,7 @@
           "sourceFilePath": "<root>/src/demo/katana.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "BlackMagicKatana",
@@ -657,6 +696,7 @@
             }
           ],
           "id": "\"<root>/src/demo/katana\".BlackMagicKatana",
+          "line": 38,
           "methods": [
             {
               "modifierFlags": 0,
@@ -755,6 +795,7 @@
       ],
       "interfaces": [
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "AttributeWithDefault<T>",
@@ -765,6 +806,7 @@
             }
           ],
           "id": "\"<root>/src/demo/katana\".AttributeWithDefault",
+          "line": 46,
           "methods": [],
           "name": "AttributeWithDefault<T>",
           "properties": [
@@ -792,6 +834,7 @@
     {
       "classes": [
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "Gladiator",
@@ -802,6 +845,7 @@
             }
           ],
           "id": "\"<root>/src/demo/mapped-types\".Gladiator",
+          "line": 16,
           "methods": [
             {
               "modifierFlags": 0,
@@ -844,8 +888,10 @@
       ],
       "interfaces": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/mapped-types\".Skill",
+          "line": 3,
           "methods": [
             {
               "modifierFlags": 0,
@@ -865,8 +911,10 @@
       ],
       "types": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/mapped-types\".SkillFlags",
+          "line": 8,
           "methods": [
             {
               "modifierFlags": 0,
@@ -883,8 +931,10 @@
     {
       "classes": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/ninja\".Ninja",
+          "line": 8,
           "methods": [
             {
               "modifierFlags": 1,
@@ -952,8 +1002,10 @@
       "heritageClauses": [],
       "interfaces": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/ninja\".Blockade",
+          "line": 3,
           "methods": [],
           "name": "Blockade",
           "properties": [
@@ -980,8 +1032,10 @@
     {
       "classes": [
         {
+          "column": 1,
           "heritageClauses": [],
           "id": "\"<root>/src/demo/viking\".Viking",
+          "line": 6,
           "methods": [
             {
               "modifierFlags": 1,
@@ -1030,6 +1084,7 @@
           "sourceFilePath": "<root>/src/demo/viking.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "UberViking<WT>",
@@ -1040,6 +1095,7 @@
             }
           ],
           "id": "\"<root>/src/demo/viking\".UberViking",
+          "line": 22,
           "methods": [],
           "name": "UberViking<WT>",
           "properties": [
@@ -1054,6 +1110,7 @@
           "sourceFilePath": "<root>/src/demo/viking.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "VikingWithKatana",
@@ -1064,12 +1121,14 @@
             }
           ],
           "id": "\"<root>/src/demo/viking\".VikingWithKatana",
+          "line": 26,
           "methods": [],
           "name": "VikingWithKatana",
           "properties": [],
           "sourceFilePath": "<root>/src/demo/viking.ts"
         },
         {
+          "column": 1,
           "heritageClauses": [
             {
               "className": "MagicViking",
@@ -1080,6 +1139,7 @@
             }
           ],
           "id": "\"<root>/src/demo/viking\".MagicViking",
+          "line": 31,
           "methods": [],
           "name": "MagicViking",
           "properties": [

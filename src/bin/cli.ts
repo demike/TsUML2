@@ -10,16 +10,16 @@ import { parseSettingsFromArgs } from "../core/parse-settings";
         parseSettingsFromArgs(settings);
 
         if (settings.glob.length === 0) {
-            console.log(chalk.redBright("Missing --glob"));
+            console.error(chalk.redBright("Missing --glob"));
             process.exitCode = 1;
         } else {
-            console.log(chalk.yellow("parsing source files:"));
+            console.error(chalk.yellow("parsing source files:"));
             // await so rejections reach the catch below (createDiagram is async)
             await createDiagram(settings);
         }
 
     } catch(e) {
-        console.log(chalk.redBright(e),e);
+        console.error(chalk.redBright(e),e);
         process.exitCode = 1;
     }
 })();

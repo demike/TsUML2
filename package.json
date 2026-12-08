@@ -45,6 +45,8 @@
   "homepage": "https://github.com/demike/TsUML2#readme",
   "files": [
     "dist/**/*.js",
-    "dist/**/*.d.ts"
+    "dist/**/*.d.ts",
+    "skills/**/*.md",
+    "docs/**/*.md"
   ]
 }

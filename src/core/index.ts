@@ -1,4 +1,3 @@
-import chalk from "chalk";
 import * as fs from "fs/promises";
 import { TsUML2Settings } from "./tsuml2-settings";
 import type { FileDeclaration } from "./model";
@@ -9,9 +8,12 @@ import {
   parseProject,
   renderNomnomlSvgFromDeclarations,
 } from "./diagram-engine";
-import { createConsoleDiagnosticsCollector, provideDiagnostics } from "./diagnostics";
+import { createConsoleDiagnosticsCollector, logger, provideDiagnostics } from "./diagnostics";
 import type { DiagnosticsCollector } from "./diagnostics";
 import { resolvePackageTitle } from "./package-info";
+import { getDeclarationModel } from "./projection";
+import { getDeclarationSketch } from "./sketch";
+import { filterByExclude, filterByKinds, getNeighborhood } from "./scope";
 
 export type CreateDiagramOptions = {
   diagnostics?: DiagnosticsCollector;
@@ -22,25 +24,69 @@ export async function createDiagram(settings: TsUML2Settings, options: CreateDia
   const previous = provideDiagnostics(diagnostics);
 
   try {
-    const declarations = parseProject(settings);
+    assertSingleStdout(settings);
+    const declarations = parseAndScope(settings);
 
-  if (declarations.length === 0) {
-    console.log(
-      chalk.red(
-        "\nno declarations found! tsconfig: " + settings.tsconfig,
-        " glob: " + settings.glob,
-      ),
-    );
-    return;
-  }
+    if (declarations.length === 0) {
+      // focus-no-match already warned inside getNeighborhood; avoid a duplicate
+      if (!settings.focus.length) {
+        logger().warn(`no declarations found! tsconfig: ${settings.tsconfig} glob: ${settings.glob}`);
+      }
+      await writeJsonIfRequested([], settings);
+      await writeDtsIfRequested([], settings);
+      return;
+    }
 
     const effectiveSettings = withResolvedTitle(settings);
+    // DSL/SVG draw associations only when the user asked (-m); the JSON projection
+    // always carries the full computed structure.
+    const renderDeclarations = settings.memberAssociations ? declarations : stripAssociations(declarations);
     return await Promise.all([
-      writeMermaidDslIfRequested(declarations, effectiveSettings),
-      writeNomnomlOutputsIfRequested(declarations, effectiveSettings),
+      writeMermaidDslIfRequested(renderDeclarations, effectiveSettings),
+      writeNomnomlOutputsIfRequested(renderDeclarations, effectiveSettings),
+      writeJsonIfRequested(declarations, effectiveSettings),
+      writeDtsIfRequested(declarations, effectiveSettings),
     ]);
   } finally {
     provideDiagnostics(previous);
+  }
+}
+
+/**
+ * Parse, then apply the scoping primitives (exclude -> kinds -> neighborhood).
+ * Structural filtering and machine output need the resolved id graph, so member
+ * associations are computed automatically whenever any of them is active even if
+ * -m was not passed (drawing them stays gated by -m).
+ */
+function parseAndScope(settings: TsUML2Settings): FileDeclaration[] {
+  const needsAssociations =
+    settings.memberAssociations ||
+    settings.outJson !== "" ||
+    settings.focus.length > 0 ||
+    settings.kinds.length > 0 ||
+    settings.exclude.length > 0;
+  const parseSettings =
+    needsAssociations && !settings.memberAssociations ? { ...settings, memberAssociations: true } : settings;
+
+  let declarations = parseProject(parseSettings);
+  declarations = filterByExclude(declarations, settings.exclude);
+  declarations = filterByKinds(declarations, settings.kinds);
+  declarations = getNeighborhood(declarations, settings.focus, settings.depth);
+  return declarations;
+}
+
+/** Drop computed associations from the render view without mutating the source. */
+function stripAssociations(declarations: FileDeclaration[]): FileDeclaration[] {
+  return declarations.map((d) => (d.memberAssociations ? { ...d, memberAssociations: undefined } : d));
+}
+
+/** At most one output may target stdout, so results never interleave. */
+function assertSingleStdout(settings: TsUML2Settings): void {
+  const dashes = [settings.outFile, settings.outDsl, settings.outMermaidDsl, settings.outJson, settings.outDts].filter(
+    (o) => o === "-",
+  ).length;
+  if (dashes > 1) {
+    throw new Error("only one output may target stdout ('-') at a time");
   }
 }
 
@@ -66,6 +112,19 @@ export {
 };
 export type { ParseEngine } from "./parser/parser";
 
+export { getDeclarationModel, DECLARATION_MODEL_SCHEMA_VERSION } from "./projection";
+export { getDeclarationSketch } from "./sketch";
+export type {
+  DeclarationModel,
+  ProjectedType,
+  ProjectedMember,
+  ProjectedRelation,
+  ProjectedParameter,
+  ProjectedKind,
+  ProjectedVisibility,
+} from "./projection";
+export { getNeighborhood, filterByKinds, filterByExclude, restrictDeclarations } from "./scope";
+
 export type { Diagnostic, DiagnosticLevel, DiagnosticsCollector } from "./diagnostics";
 export {
   NullDiagnosticsCollector,
@@ -75,10 +134,21 @@ export {
   logger,
 } from "./diagnostics";
 
-async function writeNomnomlOutputsIfRequested(
-  declarations: FileDeclaration[],
-  settings: TsUML2Settings,
-) {
+/** Write to a file, or to stdout when the target is "-". Info goes to stderr. */
+async function writeOutput(target: string, content: string, label: string): Promise<void> {
+  if (target === "-") {
+    const text = content.endsWith("\n") ? content : content + "\n";
+    // await the flush so the process never exits before a piped stdout drains
+    await new Promise<void>((resolve, reject) => {
+      process.stdout.write(text, (err) => (err ? reject(err) : resolve()));
+    });
+    return;
+  }
+  logger().info(`writing ${label}`);
+  await fs.writeFile(target, content);
+}
+
+async function writeNomnomlOutputsIfRequested(declarations: FileDeclaration[], settings: TsUML2Settings) {
   const outDsl = settings.outDsl;
   const outFile = settings.outFile;
 
@@ -86,7 +156,6 @@ async function writeNomnomlOutputsIfRequested(
     return;
   }
 
-  const writes: Promise<any>[] = [];
   let dsl: string;
   let svg: string | undefined;
 
@@ -94,43 +163,66 @@ async function writeNomnomlOutputsIfRequested(
     const rendered = renderNomnomlSvgFromDeclarations(declarations, settings, outFile);
     dsl = rendered.dsl;
     svg = rendered.svg;
-    console.log(chalk.green(`\nwriting SVG`));
-    writes.push(fs.writeFile(outFile, svg));
+    try {
+      await writeOutput(outFile, svg, "SVG");
+    } catch (err) {
+      logger().error("Error writing file: " + err);
+    }
   } else {
     // DSL-only mode: skip the SVG render entirely
     dsl = getNomnomlDSL(declarations, settings);
   }
 
   if (outDsl !== "") {
-    console.log(chalk.green(`\nwriting nomnoml DSL`));
-    writes.push(fs.writeFile(outDsl, dsl));
-  }
-
-  try {
-    await Promise.all(writes);
-  } catch (err) {
-    console.log(chalk.redBright("Error writing file: " + err));
+    try {
+      await writeOutput(outDsl, dsl, "nomnoml DSL");
+    } catch (err) {
+      logger().error("Error writing file: " + err);
+    }
   }
 
   return svg;
 }
 
-async function writeMermaidDslIfRequested(
-  declarations: FileDeclaration[],
-  settings: TsUML2Settings,
-) {
+async function writeMermaidDslIfRequested(declarations: FileDeclaration[], settings: TsUML2Settings) {
   if (!settings.outMermaidDsl) {
     return;
   }
 
   const dsl = getMermaidDSL(declarations, settings);
-  console.log(chalk.green(`\nwriting mermaid DSL`));
-
   try {
-    await fs.writeFile(settings.outMermaidDsl, dsl);
+    await writeOutput(settings.outMermaidDsl, dsl, "mermaid DSL");
   } catch (err) {
-    console.log(chalk.redBright(`Error writing mermaid DSL file: ${err}`));
+    logger().error(`Error writing mermaid DSL file: ${err}`);
   }
 
   return dsl;
+}
+
+async function writeJsonIfRequested(declarations: FileDeclaration[], settings: TsUML2Settings) {
+  if (settings.outJson === "") {
+    return;
+  }
+  const model = getDeclarationModel(declarations);
+  // compact JSON: token-lean for agent consumption
+  const json = JSON.stringify(model);
+  try {
+    await writeOutput(settings.outJson, json, "declaration model JSON");
+  } catch (err) {
+    logger().error(`Error writing JSON file: ${err}`);
+  }
+  return model;
+}
+
+async function writeDtsIfRequested(declarations: FileDeclaration[], settings: TsUML2Settings) {
+  if (settings.outDts === "") {
+    return;
+  }
+  const sketch = getDeclarationSketch(declarations);
+  try {
+    await writeOutput(settings.outDts, sketch, "declaration sketch");
+  } catch (err) {
+    logger().error(`Error writing declaration sketch: ${err}`);
+  }
+  return sketch;
 }
