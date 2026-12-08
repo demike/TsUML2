@@ -1,0 +1,153 @@
+// src/demo/accessors.ts:3
+declare class Dojo {
+  private _name: string;
+  private static _count: number;
+  name: string;
+  static count: number;
+  protected secret: string;
+}
+// src/demo/equipment.ts:4
+declare class EquipmentPart<T> implements Mountable<T> {
+  id: string;
+  readonly name?: string;
+  content?: T;
+  mount(): void;
+  unmount(): void;
+}
+// src/demo/escaping.ts:3
+declare class SpellBook {
+  pages: { count: number; binding: { material: string; }; };
+  onCast: (spell: string) => Promise<void>;
+}
+// src/demo/interfaces.ts:1
+interface Weapon {
+  tryHit(): boolean;
+}
+// src/demo/interfaces.ts:5
+interface Named {
+  name: string;
+}
+// src/demo/interfaces.ts:9
+interface Magic {
+  kind: string;
+}
+// src/demo/interfaces.ts:24
+interface BlackMagic implements Magic {
+  paintItBlack(): boolean;
+}
+// src/demo/interfaces.ts:28
+interface MagicWeapon<MT> implements Weapon {
+  magic: MT;
+  tryMagicHit(): boolean;
+}
+// src/demo/interfaces.ts:33
+interface BlackMagicWeapon implements MagicWeapon<MT> {
+
+}
+// src/demo/interfaces.ts:43
+interface Attribute<T> {
+  id: string;
+  value: T;
+  description?: string;
+}
+// src/demo/interfaces.ts:50
+interface Mountable<T> {
+  mount(): void;
+  unmount(): void;
+}
+// src/demo/interfaces.ts:37
+declare enum Gender { Male, Female, Else }
+// src/demo/interfaces.ts:13
+type MagicDurability = {
+  fire: number;
+  water: number;
+};
+// src/demo/interfaces.ts:18
+type Durable = {
+  durability: number;
+  magicDurability: MagicDurability;
+  refresh(): void;
+};
+// src/demo/intersections.ts:5
+type EnchantedDurability = Durable & {
+  enchantment: string;
+};
+// src/demo/intersections.ts:9
+type Reinforced = EnchantedDurability & {
+  reinforcement: number;
+};
+// src/demo/katana.ts:4
+declare class BaseWeapon extends EquipmentPart<T> implements Durable {
+  protected damage: number;
+  durability: number;
+  magicDurability: MagicDurability;
+  attributes: Attribute<any>[];
+  refresh(): void;
+}
+// src/demo/katana.ts:17
+declare class Katana extends BaseWeapon implements Weapon, Named {
+  name: string;
+  tryHit(): boolean;
+  doIt(): void;
+}
+// src/demo/katana.ts:26
+declare class MagicKatana<MT> extends Katana implements MagicWeapon<MT> {
+  magic: MT;
+  tryMagicHit(): boolean;
+}
+// src/demo/katana.ts:38
+declare class BlackMagicKatana extends MagicKatana<MT> implements MagicWeapon<BlackMagic> {
+  tryBlackMagicHit(): boolean;
+}
+// src/demo/katana.ts:46
+interface AttributeWithDefault<T> implements Attribute<T> {
+  default: T;
+}
+// src/demo/mapped-types.ts:16
+declare class Gladiator implements SkillFlags {
+  canStrike: boolean;
+  canDodge: boolean;
+  canParry(): boolean;
+}
+// src/demo/mapped-types.ts:3
+interface Skill {
+  strike(): void;
+  dodge(): void;
+}
+// src/demo/mapped-types.ts:8
+type SkillFlags = {
+  canParry(): boolean;
+};
+// src/demo/ninja.ts:8
+declare class Ninja {
+  gender: Gender;
+  static IdCnt: number;
+  position: { x: number; y: number; };
+  private _weapon: Weapon;
+  protected secondaryWeapon?: Weapon;
+  private blockade?: Blockade;
+  id: number;
+  fight(): boolean;
+}
+// src/demo/viking.ts:6
+declare class Viking<WT> {
+  age: (10 | 20)[];
+  gender: Gender;
+  weapon: WT;
+  secondaryWeapon?: WT;
+  bag: EquipmentPart<any>[];
+  fight(): boolean;
+}
+// src/demo/viking.ts:22
+declare class UberViking<WT> extends Viking<WT> {
+  belt?: EquipmentPart<any>;
+}
+// src/demo/viking.ts:26
+declare class VikingWithKatana extends Viking<WT> {
+
+}
+// src/demo/viking.ts:31
+declare class MagicViking extends Viking<WT> {
+  secondaryWeapon?: MagicKatana<BlackMagic>;
+  superMagic[Name]?: string;
+}

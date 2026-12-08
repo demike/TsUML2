@@ -50,7 +50,11 @@ export interface ClassOrIfOptions {
     methods: MethodDetails[],
     heritageClauses?: HeritageClause[],
     /** actual path of the source file defining this type (keeps the real extension, e.g. .tsx) */
-    sourceFilePath?: string
+    sourceFilePath?: string,
+    /** 1-based line of the declaration's first token */
+    line?: number,
+    /** 1-based column of the declaration's first token */
+    column?: number
 }
 
 export interface FileDeclaration {
@@ -71,11 +75,17 @@ export class NamedType {
     public id: string;
     /** actual source file path (with its real extension); falls back to the id when absent */
     public sourceFilePath?: string;
+    /** 1-based line of the declaration's first token in the source file */
+    public line?: number;
+    /** 1-based column of the declaration's first token in the source file */
+    public column?: number;
 
-    constructor(options: {name: string, id: string, sourceFilePath?: string}) {
+    constructor(options: {name: string, id: string, sourceFilePath?: string, line?: number, column?: number}) {
         this.name = options.name;
         this.id = options.id;
         this.sourceFilePath = options.sourceFilePath;
+        this.line = options.line;
+        this.column = options.column;
     }
 
     getRelativeFilePath(fromFile?: string | null) {
@@ -133,7 +143,11 @@ export interface EnumOptions {
     name: string,
     id: string,
     enumItems: string[],
-    sourceFilePath?: string
+    sourceFilePath?: string,
+    /** 1-based line of the declaration's first token */
+    line?: number,
+    /** 1-based column of the declaration's first token */
+    column?: number
 }
 export class Enum extends NamedType {
     items: string[] = [];

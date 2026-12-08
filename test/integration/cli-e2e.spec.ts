@@ -151,7 +151,161 @@ describe("integration: CLI end-to-end", () => {
       });
 
       expect(result.status).toBe(1);
-      expect(result.stdout).toContain("Missing --glob");
+      expect(result.stderr).toContain("Missing --glob");
+    },
+    30_000,
+  );
+});
+
+/** Raw spawn that never throws, for asserting exit codes and channel separation. */
+function spawnCli(args: string[]) {
+  return spawnSync(process.execPath, [path.join(repoRoot, "dist", "bin", "index.js"), ...args], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    env: process.env,
+  });
+}
+
+const DEMO = ["--glob", "./src/demo/**/*.ts"];
+
+describe("integration: agent-facing CLI contract", () => {
+  it(
+    "writes the declaration model JSON to stdout, diagnostics to stderr",
+    () => {
+      const r = spawnCli([...DEMO, "--focus", "Ninja", "--depth", "1", "--outFile", "", "--outJson", "-"]);
+      expect(r.status).toBe(0);
+      // stdout is pure JSON (no logs interleaved)
+      expect(r.stdout.trimStart().startsWith("{")).toBe(true);
+      const model = JSON.parse(r.stdout);
+      expect(model.schemaVersion).toBe(1);
+      expect(model.types.map((t: any) => t.name).sort()).toEqual(["Blockade", "Gender", "Ninja", "Weapon"]);
+      // every type carries a source location for map->territory drill-in
+      for (const t of model.types) {
+        expect(t.file).toContain("src/demo");
+        expect(t.line).toBeGreaterThanOrEqual(1);
+      }
+      // diagnostics live on stderr, not stdout
+      expect(r.stderr).toContain("parsing source files");
+      expect(r.stdout).not.toContain("parsing source files");
+    },
+    30_000,
+  );
+
+  it(
+    "writes mermaid DSL to stdout via --outMermaidDsl -",
+    () => {
+      const r = spawnCli([...DEMO, "--focus", "Ninja", "--outFile", "", "--outMermaidDsl", "-"]);
+      expect(r.status).toBe(0);
+      expect(r.stdout).toContain("classDiagram");
+      expect(r.stdout).toContain("class Ninja");
+      expect(r.stdout).not.toContain("parsing source files");
+    },
+    30_000,
+  );
+
+  it(
+    "writes SVG to stdout via -o -",
+    () => {
+      const r = spawnCli([...DEMO, "--focus", "Ninja", "-o", "-"]);
+      expect(r.status).toBe(0);
+      expect(r.stdout.trimStart().startsWith("<svg")).toBe(true);
+    },
+    30_000,
+  );
+
+  it(
+    "focus with no match exits 0 with an empty model and a stderr warning",
+    () => {
+      const r = spawnCli([...DEMO, "--focus", "NoSuchType", "--outFile", "", "--outJson", "-"]);
+      expect(r.status).toBe(0);
+      expect(JSON.parse(r.stdout)).toEqual({ schemaVersion: 1, types: [] });
+      expect(r.stderr).toContain('focus "NoSuchType" matched no types');
+    },
+    30_000,
+  );
+
+  it(
+    "rejects more than one stdout target",
+    () => {
+      const r = spawnCli([...DEMO, "--outJson", "-", "--outMermaidDsl", "-"]);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain("only one output may target stdout");
+    },
+    30_000,
+  );
+
+  it(
+    "restricts output with --kinds",
+    () => {
+      const r = spawnCli([...DEMO, "--kinds", "interface", "--outFile", "", "--outJson", "-"]);
+      expect(r.status).toBe(0);
+      const model = JSON.parse(r.stdout);
+      expect(model.types.length).toBeGreaterThan(0);
+      expect([...new Set(model.types.map((t: any) => t.kind))]).toEqual(["interface"]);
+    },
+    30_000,
+  );
+
+  it(
+    "drops files with --exclude",
+    () => {
+      const r = spawnCli([...DEMO, "--exclude", "./src/demo/ninja.ts", "--outFile", "", "--outJson", "-"]);
+      expect(r.status).toBe(0);
+      const model = JSON.parse(r.stdout);
+      expect(model.types.some((t: any) => t.name === "Ninja")).toBe(false);
+    },
+    30_000,
+  );
+
+  it(
+    "auto-enables associations for --outJson so relations carry target files",
+    () => {
+      const r = spawnCli([...DEMO, "--focus", "Ninja", "--depth", "1", "--outFile", "", "--outJson", "-"]);
+      const ninja = JSON.parse(r.stdout).types.find((t: any) => t.name === "Ninja");
+      const assoc = ninja.relations.filter((rel: any) => rel.kind === "association");
+      expect(assoc.length).toBeGreaterThan(0);
+      expect(assoc.every((rel: any) => typeof rel.targetFile === "string")).toBe(true);
+    },
+    30_000,
+  );
+
+  it(
+    "does not write a default out.svg as a side effect of stdout mode",
+    () => {
+      const sub = fs.mkdtempSync(path.join(os.tmpdir(), "tsuml2-stdout-"));
+      const cli = path.join(repoRoot, "dist", "bin", "index.js");
+      const r = spawnSync(
+        process.execPath,
+        [cli, "--glob", path.join(repoRoot, "src/demo/**/*.ts"), "--focus", "Ninja", "--outJson", "-"],
+        { cwd: sub, encoding: "utf8", env: process.env },
+      );
+      expect(r.status).toBe(0);
+      expect(JSON.parse(r.stdout).types.length).toBeGreaterThan(0);
+      expect(fs.existsSync(path.join(sub, "out.svg"))).toBe(false);
+    },
+    30_000,
+  );
+
+  it(
+    "writes the declaration sketch to stdout via --outDts -",
+    () => {
+      const r = spawnCli([...DEMO, "--focus", "Ninja", "--depth", "1", "--outDts", "-"]);
+      expect(r.status).toBe(0);
+      expect(r.stdout).toContain("// src/demo/ninja.ts:8");
+      expect(r.stdout).toContain("declare class Ninja {");
+      expect(r.stdout).toContain("private _weapon: Weapon;");
+      expect(r.stdout).not.toContain("parsing source files");
+      expect(r.stdout).not.toContain("constructor");
+    },
+    30_000,
+  );
+
+  it(
+    "rejects --outDts - combined with another stdout target",
+    () => {
+      const r = spawnCli([...DEMO, "--outDts", "-", "--outJson", "-"]);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain("only one output may target stdout");
     },
     30_000,
   );

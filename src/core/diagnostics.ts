@@ -55,18 +55,22 @@ export function createArrayDiagnosticsCollector() {
 export function createConsoleDiagnosticsCollector(
   logger: Pick<Console, "log" | "warn" | "error"> = console,
 ): DiagnosticsCollector {
+  // All diagnostics go to stderr so stdout stays clean for machine-readable
+  // results (see docs/adr/0002-agent-facing-artifacts.md). Node has no
+  // stderr "info", so info shares the error channel. Undefined data is omitted
+  // so console.error never appends a stray "undefined".
+  const emit = (fn: (msg: string, ...data: unknown[]) => void, message: string, data?: unknown) =>
+    data === undefined ? fn(message) : fn(message, data);
   return {
     report: ({ level, message, data }) => {
-      if (level === "error") {
-        logger.error(message, data);
-      } else if (level === "warn") {
-        logger.warn(message, data);
+      if (level === "warn") {
+        emit(logger.warn, message, data);
       } else {
-        logger.log(message, data);
+        emit(logger.error, message, data);
       }
     },
-    info: (message, data) => logger.log(message, data),
-    warn: (message, data) => logger.warn(message, data),
-    error: (message, data) => logger.error(message, data),
+    info: (message, data) => emit(logger.error, message, data),
+    warn: (message, data) => emit(logger.warn, message, data),
+    error: (message, data) => emit(logger.error, message, data),
   };
 }

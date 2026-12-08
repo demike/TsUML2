@@ -37,8 +37,25 @@ import {
         }
     }
 
+    /**
+     * yargs-parser turns a lone `-` value into "" (only the `--flag=-` form
+     * survives). The unix stdout convention `-o -` / `--outJson -` must keep its
+     * `-`, so attach a standalone `-` to the preceding flag before parsing.
+     */
+    function normalizeStdinArgs(args: string[]): string[] {
+        const out: string[] = [];
+        for (let i = 0; i < args.length; i++) {
+            if (args[i] === "-" && i > 0 && args[i - 1].startsWith("-") && !args[i - 1].includes("=")) {
+                out[out.length - 1] += "=-";
+            } else {
+                out.push(args[i]);
+            }
+        }
+        return out;
+    }
+
     export function parseSettingsFromArgs(settings: TsUML2Settings) {
-        const parser = yargs(hideBin(process.argv));
+        const parser = yargs(normalizeStdinArgs(hideBin(process.argv)));
 
         const argv = parser.option('glob', {
             describe: "pattern(s) to match the source files (i.e.: ./src/**/*.ts); repeat --glob to include multiple patterns",
@@ -81,6 +98,30 @@ import {
             describe: "the path to the output mermaid DSL file",
             string: true,
             required: false,
+        }).option('outJson', {
+            describe: "the path to the declaration model JSON output; '-' writes to stdout",
+            string: true,
+            required: false,
+        }).option('outDts', {
+            describe: "the path to the declaration sketch output (TypeScript syntax, file:line comments); '-' writes to stdout",
+            string: true,
+            required: false,
+        }).option('focus', {
+            describe: "focus type name(s) for neighborhood scoping; repeat to union several neighborhoods",
+            array: true,
+            string: true,
+        }).option('depth', {
+            describe: "relationship hops around each focus type (0 = focus only); used with --focus",
+            number: true,
+            default: settings.depth,
+        }).option('kinds', {
+            describe: "restrict output to these kinds: class, interface, enum, type",
+            array: true,
+            string: true,
+        }).option('exclude', {
+            describe: "glob pattern(s) of files to exclude from the output (same semantics as --glob)",
+            array: true,
+            string: true,
         }).option('memberAssociations', {
             describe: "show associations between classes, interfaces, types and their member types",
             alias: 'm',
@@ -172,6 +213,30 @@ import {
             settings.outMermaidDsl = argv.outMermaidDsl;
         }
 
+        if(argv.outJson != null && !(parser.parsed as any).defaulted.outJson) {
+            settings.outJson = argv.outJson;
+        }
+
+        if(argv.outDts != null && !(parser.parsed as any).defaulted.outDts) {
+            settings.outDts = argv.outDts;
+        }
+
+        if(argv.focus) {
+            settings.focus = argv.focus.filter((f) => f.length > 0);
+        }
+
+        if(argv.depth != null && !(parser.parsed as any).defaulted.depth) {
+            settings.depth = argv.depth;
+        }
+
+        if(argv.kinds) {
+            settings.kinds = argv.kinds.filter((k) => k.length > 0);
+        }
+
+        if(argv.exclude) {
+            settings.exclude = argv.exclude.filter((e) => e.length > 0);
+        }
+
         if(argv.memberAssociations != null && !(parser.parsed as any).defaulted.memberAssociations) {
             settings.memberAssociations = argv.memberAssociations;
         }
@@ -190,5 +255,12 @@ import {
 
         if(argv.titleFromPackageInfo != null && !(parser.parsed as any).defaulted.titleFromPackageInfo) {
             settings.titleFromPackageInfo = argv.titleFromPackageInfo;
+        }
+
+        // In stdout mode the result is in-band; don't also write the default
+        // out.svg as a surprise side effect. An explicit -o/--outFile is honored.
+        const stdoutMode = [settings.outFile, settings.outDsl, settings.outMermaidDsl, settings.outJson, settings.outDts].includes("-");
+        if (stdoutMode && (parser.parsed as any).defaulted.outFile) {
+            settings.outFile = "";
         }
     }

@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "types": [
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/composites.ts",
+      "kind": "class",
+      "line": 7,
+      "members": [
+        {
+          "kind": "property",
+          "name": "staff",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "founder",
+          "visibility": "public"
+        }
+      ],
+      "name": "Company"
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/composites.ts",
+      "kind": "class",
+      "line": 15,
+      "members": [
+        {
+          "kind": "property",
+          "name": "unionProp",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "intersectionProp",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "aliasUnionProp",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "arrayOfUnion",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "colorProp",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "colorOrShape",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "shapeRef",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "nodeRef",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "maybeCircle",
+          "optional": true,
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "makeShape",
+          "type": "Shape",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "findCircle",
+          "type": "Circle | undefined",
+          "visibility": "public"
+        }
+      ],
+      "name": "Gallery"
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/composites.ts",
+      "kind": "class",
+      "line": 34,
+      "members": [
+        {
+          "kind": "property",
+          "name": "secret",
+          "visibility": "public"
+        }
+      ],
+      "name": "Hidden",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": "Circle"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/composites.ts",
+      "kind": "class",
+      "line": 38,
+      "members": [
+        {
+          "kind": "property",
+          "name": "hidden",
+          "visibility": "public"
+        }
+      ],
+      "name": "Wrapper"
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/composites.ts",
+      "kind": "interface",
+      "line": 3,
+      "members": [
+        {
+          "kind": "property",
+          "name": "employer",
+          "visibility": "public"
+        }
+      ],
+      "name": "Employee",
+      "relations": [
+        {
+          "kind": "implements",
+          "target": "Person"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/composites.ts",
+      "kind": "type",
+      "line": 13,
+      "name": "NamedAndAged",
+      "relations": [
+        {
+          "kind": "implements",
+          "target": "Named"
+        },
+        {
+          "kind": "implements",
+          "target": "Aged"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/shapes.ts",
+      "kind": "class",
+      "line": 19,
+      "members": [
+        {
+          "abstract": true,
+          "kind": "property",
+          "name": "sides",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "count",
+          "static": true,
+          "visibility": "protected"
+        },
+        {
+          "abstract": true,
+          "kind": "method",
+          "name": "area",
+          "type": "number",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "describe",
+          "type": "string",
+          "visibility": "public"
+        }
+      ],
+      "name": "Shape"
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/shapes.ts",
+      "kind": "class",
+      "line": 28,
+      "members": [
+        {
+          "kind": "property",
+          "name": "sides",
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "radius",
+          "visibility": "public"
+        },
+        {
+          "kind": "method",
+          "name": "area",
+          "type": "number",
+          "visibility": "public"
+        }
+      ],
+      "name": "Circle",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": "Shape"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/shapes.ts",
+      "kind": "class",
+      "line": 38,
+      "members": [
+        {
+          "kind": "property",
+          "name": "next",
+          "optional": true,
+          "visibility": "public"
+        },
+        {
+          "kind": "property",
+          "name": "children",
+          "visibility": "public"
+        }
+      ],
+      "name": "LinkedNode"
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/shapes.ts",
+      "kind": "interface",
+      "line": 1,
+      "members": [
+        {
+          "kind": "property",
+          "name": "name",
+          "visibility": "public"
+        }
+      ],
+      "name": "Named"
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/shapes.ts",
+      "kind": "interface",
+      "line": 5,
+      "members": [
+        {
+          "kind": "property",
+          "name": "age",
+          "visibility": "public"
+        }
+      ],
+      "name": "Aged"
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/shapes.ts",
+      "kind": "interface",
+      "line": 9,
+      "members": [
+        {
+          "kind": "property",
+          "name": "nickname",
+          "optional": true,
+          "visibility": "public"
+        }
+      ],
+      "name": "Person",
+      "relations": [
+        {
+          "kind": "implements",
+          "target": "Named"
+        },
+        {
+          "kind": "implements",
+          "target": "Aged"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "<root>/test/golden/fixtures/shapes.ts",
+      "items": [
+        "Red",
+        "Green",
+        "Blue"
+      ],
+      "kind": "enum",
+      "line": 13,
+      "name": "Color"
+    }
+  ]
+}

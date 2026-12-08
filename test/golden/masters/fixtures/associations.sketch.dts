@@ -1,0 +1,65 @@
+// test/golden/fixtures/composites.ts:7
+declare class Company {
+  staff: Person[];
+  founder: Circle | Person;
+}
+// test/golden/fixtures/composites.ts:15
+declare class Gallery {
+  unionProp: Aged | Named;
+  intersectionProp: NamedAndAged;
+  aliasUnionProp: NamedOrAged;
+  arrayOfUnion: (Circle | Named)[];
+  colorProp: Color;
+  colorOrShape: Shape | Color;
+  shapeRef: Shape;
+  nodeRef: LinkedNode;
+  maybeCircle?: Circle;
+  makeShape(): Shape;
+  findCircle(): Circle | undefined;
+}
+// test/golden/fixtures/composites.ts:34
+declare class Hidden extends Circle {
+  secret: boolean;
+}
+// test/golden/fixtures/composites.ts:38
+declare class Wrapper {
+  hidden: Hidden;
+}
+// test/golden/fixtures/composites.ts:3
+interface Employee implements Person {
+  employer: Company;
+}
+// test/golden/fixtures/composites.ts:13
+type NamedAndAged = Named & Aged;
+// test/golden/fixtures/shapes.ts:19
+declare class Shape {
+  abstract readonly sides: number;
+  protected static count: number;
+  abstract area(): number;
+  describe(): string;
+}
+// test/golden/fixtures/shapes.ts:28
+declare class Circle extends Shape {
+  readonly sides: 0;
+  readonly radius: number;
+  area(): number;
+}
+// test/golden/fixtures/shapes.ts:38
+declare class LinkedNode {
+  next?: LinkedNode;
+  children: LinkedNode[];
+}
+// test/golden/fixtures/shapes.ts:1
+interface Named {
+  name: string;
+}
+// test/golden/fixtures/shapes.ts:5
+interface Aged {
+  age: number;
+}
+// test/golden/fixtures/shapes.ts:9
+interface Person implements Named, Aged {
+  nickname?: string;
+}
+// test/golden/fixtures/shapes.ts:13
+declare enum Color { Red, Green, Blue }

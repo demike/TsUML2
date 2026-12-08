@@ -67,6 +67,19 @@ tsuml2 --glob './src/**/*.ts' --glob './examples/**/*.ts'
                             strings, each representing a mermaid line), i.e.:
                             --mermaid "direction LR"                     [array]
       --outMermaidDsl       the path to the output mermaid DSL file     [string]
+      --outJson             the path to the declaration model JSON output;
+                            '-' writes to stdout                        [string]
+      --outDts              the path to the declaration sketch output
+                            (TypeScript syntax, file:line comments);
+                            '-' writes to stdout                        [string]
+      --focus               focus type name(s) for neighborhood scoping;
+                            repeat to union several neighborhoods        [array]
+      --depth               relationship hops around each focus type
+                            (0 = focus only)              [number] [default: 1]
+      --kinds               restrict output to kinds: class, interface,
+                            enum, type                                   [array]
+      --exclude             glob pattern(s) of files to exclude from the
+                            output                                       [array]
   -m, --memberAssociations  show associations between classes, interfaces, types
                             and their member types    [boolean] [default: false]
       --methodParameters    show method parameters (their types follow
@@ -367,6 +380,32 @@ try {
 ```
 
 
+
+## Agent usage
+
+TsUML2 is built to be called by AI coding agents as an orientation tool — a **map,
+not the territory**: it emits the static type structure of a project so an agent
+knows *where to read*, then drills into the named source files.
+
+```sh
+# neighborhood of a type, as a declaration sketch on stdout (diagnostics go to stderr)
+tsuml2 --glob 'src/**/*.ts' --focus OrderService --depth 1 --outDts -
+```
+
+- **stdout = result, stderr = diagnostics.** `-` writes any output to stdout
+  (`--outDts -`, `--outJson -`, `--outMermaidDsl -`, `-o -`); only one `-` at a time.
+- `--focus <name> --depth <n>` scopes to a relationship neighborhood (the hairball
+  cure). `--kinds` and `--exclude` filter further.
+- `--outDts` emits a **declaration sketch** — TypeScript syntax stripped of bodies,
+  with `file:line` comments — the most token-efficient way to orient. `--outJson`
+  emits a stable, queryable [declaration model](docs/adr/0002-agent-facing-artifacts.md)
+  (`schemaVersion: 1`) for programmatic consumers.
+
+A ready-to-use agent skill ships in [`skills/tsuml2/SKILL.md`](skills/tsuml2/SKILL.md)
+(workflow, schema, and when *not* to use the tool).
+
+For the measured token savings of orienting with a scoped map versus reading raw
+source, see [docs/token-efficiency.md](docs/token-efficiency.md).
 
 ## Performance
 

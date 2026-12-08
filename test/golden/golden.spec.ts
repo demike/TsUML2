@@ -23,6 +23,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   createArrayDiagnosticsCollector,
+  getDeclarationModel,
+  getDeclarationSketch,
   getMermaidDSL,
   getNomnomlDSL,
   parseProject,
@@ -80,7 +82,7 @@ function stableStringify(value: unknown): string {
   return JSON.stringify(sortKeys(value), null, 2) + "\n";
 }
 
-type Captured = { model: any; nomnoml: string; mermaid: string };
+type Captured = { model: any; nomnoml: string; mermaid: string; projection: any; sketch: string };
 
 function capture(corpus: { name: string; glob: string }, variant: { name: string; overrides: Partial<TsUML2Settings> }): Captured {
   const settings = new TsUML2Settings();
@@ -104,6 +106,8 @@ function capture(corpus: { name: string; glob: string }, variant: { name: string
       model,
       nomnoml: normalize(getNomnomlDSL(declarations, settings)).replace(/\r\n/g, "\n"),
       mermaid: normalize(getMermaidDSL(declarations, settings)).replace(/\r\n/g, "\n"),
+      projection: normalizeDeep(JSON.parse(JSON.stringify(getDeclarationModel(declarations)))),
+      sketch: normalize(getDeclarationSketch(declarations, { relativeTo: ROOT })).replace(/\r\n/g, "\n"),
     };
   } finally {
     provideDiagnostics(previous);
@@ -163,6 +167,18 @@ function cosmeticDiffs(master: any, actual: any): string[] {
   return diffs;
 }
 
+/** Strip cosmetic type strings from the projection; names/kinds/locations/members/relations are structural. */
+function structuralProjection(p: any): any {
+  const clone = JSON.parse(JSON.stringify(p));
+  for (const t of clone.types) {
+    for (const m of t.members ?? []) {
+      delete m.type;
+      for (const param of m.parameters ?? []) delete param.type;
+    }
+  }
+  return clone;
+}
+
 function masterPaths(corpus: string, variant: string) {
   const base = path.join(MASTERS_DIR, corpus, variant);
   return {
@@ -170,6 +186,8 @@ function masterPaths(corpus: string, variant: string) {
     model: base + ".model.json",
     nomnoml: base + ".nomnoml.dsl",
     mermaid: base + ".mermaid.dsl",
+    projection: base + ".projection.json",
+    sketch: base + ".sketch.dts",
   };
 }
 
@@ -185,6 +203,8 @@ describe("golden masters: engine parity baseline", () => {
           fs.writeFileSync(files.model, stableStringify(actual.model));
           fs.writeFileSync(files.nomnoml, actual.nomnoml);
           fs.writeFileSync(files.mermaid, actual.mermaid);
+          fs.writeFileSync(files.projection, stableStringify(actual.projection));
+          fs.writeFileSync(files.sketch, actual.sketch);
           return;
         }
 
@@ -198,6 +218,8 @@ describe("golden masters: engine parity baseline", () => {
           // git may check out text files with CRLF on Windows; compare content, not EOLs
           nomnoml: fs.readFileSync(files.nomnoml, "utf8").replace(/\r\n/g, "\n"),
           mermaid: fs.readFileSync(files.mermaid, "utf8").replace(/\r\n/g, "\n"),
+          projection: JSON.parse(fs.readFileSync(files.projection, "utf8")),
+          sketch: fs.readFileSync(files.sketch, "utf8").replace(/\r\n/g, "\n"),
         };
 
         expect(
@@ -212,6 +234,13 @@ describe("golden masters: engine parity baseline", () => {
 
         expect(actual.nomnoml, hint).toEqual(master.nomnoml);
         expect(actual.mermaid, hint).toEqual(master.mermaid);
+
+        expect(
+          structuralProjection(actual.projection),
+          "PROJECTION PARITY VIOLATION — the agent-facing schema (names, kinds, locations, members, relations) changed.",
+        ).toEqual(structuralProjection(master.projection));
+
+        expect(actual.sketch, hint).toEqual(master.sketch);
       });
     }
   }

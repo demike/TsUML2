@@ -57,7 +57,7 @@ export function normalizeGlobPatterns(glob: string | string[] | undefined): stri
     return [...new Set(patterns.filter((p) => p.length > 0))].sort();
 }
 
-function expandGlob(patterns: string[]): string[] {
+export function expandGlob(patterns: string[]): string[] {
     const files = new Set<string>();
     for (const pattern of patterns) {
         for (const f of globSync(pattern.replace(/\\/g, "/"), { cwd: process.cwd() })) {
@@ -138,6 +138,21 @@ export function createEngine(tsConfigPath?: string, sourceFilesPathsGlob?: strin
     }
 }
 
+/**
+ * 1-based line/column of a declaration's first token, for map-to-source drill-in.
+ * Returns undefined when the position cannot be computed (never fails the parse).
+ */
+function declarationPosition(decl: Node): { line: number; column: number } | undefined {
+    try {
+        const sourceFile = decl.getSourceFile();
+        const { line, character } = sourceFile.getLineAndCharacterOfPosition(decl.getStart(sourceFile));
+        return { line: line + 1, column: character + 1 };
+    } catch (err) {
+        logger().warn("Failed to compute declaration position", { err });
+        return undefined;
+    }
+}
+
 /** Top-level declarations of a source file, by kind. */
 export function declarationsOf(file: SourceFile) {
     const stmts = file.statements;
@@ -192,6 +207,7 @@ export function parseClasses(classDeclaration: ClassDeclaration, engine: ParseEn
         name: className, properties, methods, id,
         heritageClauses: parseClassHeritageClauses(classDeclaration, engine, options),
         sourceFilePath: sourceFile.fileName,
+        ...declarationPosition(classDeclaration),
     });
 }
 
@@ -215,6 +231,7 @@ export function parseInterfaces(interfaceDeclaration: InterfaceDeclaration, engi
         name: interfaceName, properties, methods, id,
         heritageClauses: parseInterfaceHeritageClauses(interfaceDeclaration, engine, options),
         sourceFilePath: sourceFile.fileName,
+        ...declarationPosition(interfaceDeclaration),
     });
 }
 
@@ -277,7 +294,7 @@ export function parseTypes(typeDeclaration: TypeAliasDeclaration, engine: ParseE
         properties.push(...parseAccessors(literalMembers.filter(isGetAccessorDeclaration), literalMembers.filter(isSetAccessorDeclaration), engine, options));
     }
 
-    return new TypeAlias({ name, id, methods, properties, heritageClauses, sourceFilePath: sourceFile.fileName });
+    return new TypeAlias({ name, id, methods, properties, heritageClauses, sourceFilePath: sourceFile.fileName, ...declarationPosition(typeDeclaration) });
 }
 
 const optParameterEnding = " | undefined";
@@ -436,7 +453,7 @@ export function parseEnum(enumDeclaration: EnumDeclaration, engine: ParseEngine)
 
     const enumItems = (enumDeclaration.members ?? []).map((mem) => (mem.name as { text?: string }).text ?? mem.name.getText());
 
-    return new Enum({ name: enumName, id, enumItems, sourceFilePath: sourceFile.fileName });
+    return new Enum({ name: enumName, id, enumItems, sourceFilePath: sourceFile.fileName, ...declarationPosition(enumDeclaration) });
 }
 
 export function parseClassHeritageClauses(classDeclaration: ClassDeclaration, engine: ParseEngine, options?: ParserOptions) {
