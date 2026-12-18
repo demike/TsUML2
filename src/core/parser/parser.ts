@@ -618,7 +618,10 @@ function typeDisplayName(t: Type, engine: ParseEngine): string | undefined {
         if (name === "__type" || name === undefined) {
             const alias = t.getAliasSymbol();
             if (!alias) {
-                throw new Error("no alias symbol for anonymous type");
+                // an anonymous object type without an alias (e.g. a mapped-type
+                // constituent of an intersection) has no display name by design;
+                // skip it quietly instead of treating it as a failure
+                return undefined;
             }
             name = alias.name;
         } else if (name === "default") {

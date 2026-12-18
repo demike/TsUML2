@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { getMermaidDSL, parseProject } from "../../src/core";
+import { createArrayDiagnosticsCollector, provideDiagnostics } from "../../src/core/diagnostics";
 import { TsUML2Settings } from "../../src/core/tsuml2-settings";
 
 function toGlob(p: string) {
@@ -87,6 +88,58 @@ describe("integration: mapped type + intersection does not crash (#21)", () => {
 
     // the implements relationship is still emitted
     expect(mermaid).toContain("ITransformedTest<|..Should");
+  });
+
+  it("parses the issue repro without warnings: a nameless mapped-type constituent is not an error", () => {
+    const tsconfigPath = path.join(tmpDir, "tsconfig.json");
+    const sourcePath = path.join(tmpDir, "test.ts");
+    fs.writeFileSync(
+      tsconfigPath,
+      JSON.stringify({
+        compilerOptions: {
+          target: "es2020",
+          module: "commonjs",
+          strict: true,
+          esModuleInterop: true,
+        },
+      }),
+      "utf8",
+    );
+    fs.writeFileSync(
+      sourcePath,
+      [
+        "export interface ITest {",
+        "  run(): void;",
+        "  hide(): void;",
+        "}",
+        "export type ITransformedTest = {",
+        "  [m in string & keyof ITest as `shouldI${Capitalize<m>}`]: boolean;",
+        "} & {",
+        "  shouldIFight(): boolean;",
+        "}",
+        "export class Should implements ITransformedTest {",
+        "  shouldIRun: boolean = true;",
+        "  shouldIHide: boolean = false;",
+        "  shouldIFight() { return !this.shouldIRun && !this.shouldIHide; }",
+        "}",
+      ].join("\n"),
+      "utf8",
+    );
+
+    const { diagnostics, collector } = createArrayDiagnosticsCollector();
+    const previous = provideDiagnostics(collector);
+    const settings = new TsUML2Settings();
+    settings.tsconfig = tsconfigPath;
+    settings.glob = toGlob(path.join(tmpDir, "**/*.ts"));
+    try {
+      const declarations = parseProject(settings);
+      expect(declarations[0].classes.map((c) => c.name)).toContain("Should");
+    } finally {
+      provideDiagnostics(previous);
+    }
+    // the mapped-type constituent of the intersection has no name by design;
+    // skipping it must not surface as a warning with a stack trace
+    expect(diagnostics.filter((d) => d.level === "warn")).toEqual([]);
   });
 
   function parse(source: string, overrides?: Partial<TsUML2Settings>) {
