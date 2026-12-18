@@ -1196,7 +1196,5 @@
       "types": []
     }
   ],
-  "warnings": [
-    "warn: Failed to compute class/interface name"
-  ]
+  "warnings": []
 }
