@@ -2,7 +2,7 @@
 
 # TsUML2 [![npm version](https://badge.fury.io/js/tsuml2.svg)](https://badge.fury.io/js/tsuml2) [![Known Vulnerabilities](https://snyk.io/test/npm/tsuml2/badge.svg)](https://snyk.io/test/npm/tsuml2)
 
-Generate UML diagram for your TypeScript applications powered by nomnoml.
+Generate UML diagram for your TypeScript applications powered by nomnoml, with an opt-in headless mermaid renderer.
 
 TsUML2 works offline, so no third party servers are involved.
 It supports
@@ -52,6 +52,9 @@ tsuml2 --glob './src/**/*.ts' --glob './examples/**/*.ts'
                             multiple patterns                 [array] [required]
       --tsconfig            the path to tsconfig.json file
   -o, --outFile             the path to the output file     [default: "out.svg"]
+      --renderer            SVG rendering engine for --outFile: nomnoml
+                            (default) or mermaid (headless mermaid v13)
+                                          [choices: "nomnoml", "mermaid"] [default: "nomnoml"]
       --propertyTypes       show property types and method parameter/return types
                                                        [boolean] [default: true]
       --modifiers           show modifiers like public,protected,private,static
@@ -62,7 +65,8 @@ tsuml2 --glob './src/**/*.ts' --glob './examples/**/*.ts'
                             strings, each representing a nomnoml line), i.e.:
                             --nomnoml "#arrowSize: 1" "#.interface: fill=#8f8
                             dashed"                                      [array]
-      --outDsl              the path to the output DSL file (nomnoml)   [string]
+      --outDsl              the path to the output DSL file (of the selected
+                            --renderer)                                 [string]
       --mermaid             mermaid layouting and styling options (an array of
                             strings, each representing a mermaid line), i.e.:
                             --mermaid "direction LR"                     [array]
@@ -123,6 +127,27 @@ For a custom title, use `--title` (it takes precedence when both are given):
 ```sh
 tsuml2 --glob "./src/**/*.ts" --title "My Architecture"
 ```
+
+### SVG rendering engine
+
+By default the SVG is rendered with [nomnoml](https://github.com/skanaar/nomnoml).
+Since mermaid v13 renders headlessly (no browser, no jsdom), you can opt into
+mermaid as the SVG engine:
+
+```sh
+tsuml2 --glob "./src/**/*.ts" --renderer mermaid
+```
+
+- `--outFile` is rendered by the selected engine; `--outDsl` writes the DSL of
+  the selected renderer (including its styling and type-link directives).
+- `--outMermaidDsl` always writes the plain mermaid DSL, independent of `--renderer`.
+- Type links (`--typeLinks`) and the interface/enum/type fills work in both engines.
+  With mermaid they are emitted as `click`/`classDef` DSL directives instead of SVG
+  post-processing.
+- Mermaid output is deterministic (byte-identical for the same input) and plain SVG
+  (no embedded HTML), so it is safe for PDF/Inkscape pipelines.
+- The mermaid renderer is opt-in while it matures; nomnoml remains the default.
+  See [ADR-0003](docs/adr/0003-mermaid-renderer.md).
 
 ## Direct output of nomnoml and mermaid code
 You can output the diagram not only as svg but also

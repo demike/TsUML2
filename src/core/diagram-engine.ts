@@ -1,12 +1,12 @@
 import * as path from "path";
-import { renderNomnomlSVG } from "./io";
+import { renderMermaidSVG, renderNomnomlSVG } from "./io";
 import { postProcessSvg, Emitter, emit } from "./emitter";
 import { TsUML2Settings } from "./tsuml2-settings";
 import { FileDeclaration, TypeAlias } from "./model";
 import { parseAssociations } from "./parser";
 import { createEngine, declarationsOf, isExportedDeclaration, normalizeGlobPatterns, parseClasses, parseEnum, parseInterfaces, parseTypes } from "./parser/parser";
 import type { ParseEngine } from "./parser/parser";
-import { MermaidTemplate } from "./renderer/mermaid-template";
+import { escapeMermaid, MermaidTemplate } from "./renderer/mermaid-template";
 import { NomnomlTemplate } from "./renderer/nomnoml-template";
 
 /**
@@ -124,6 +124,71 @@ export function renderNomnomlSvgFromDeclarations(
   }
 
   return { dsl, svg };
+}
+
+/**
+ * Async: renders the SVG string from declarations via headless mermaid v13.
+ * No file IO; link paths are computed relative to diagramPathForLinks.
+ * Styling and type links are DSL directives, so the returned dsl is exactly
+ * what was rendered.
+ */
+export async function renderMermaidSvgFromDeclarations(
+  declarations: FileDeclaration[],
+  settings: TsUML2Settings,
+  diagramPathForLinks?: string | null,
+) {
+  const dsl = getMermaidDSL(declarations, settings) + getMermaidRenderExtras(declarations, settings, diagramPathForLinks);
+  const svg = await renderMermaidSVG(dsl);
+  return { dsl, svg };
+}
+
+/**
+ * Pure: styling and type-link directives appended to the mermaid DSL when
+ * rendering SVG. Mirrors the nomnoml header fills (interface/enumeration/type)
+ * and the nomnoml SVG post-processing links, but expressed as mermaid DSL so
+ * no SVG post-processing is needed. getMermaidDSL itself stays free of these
+ * render-only directives.
+ */
+export function getMermaidRenderExtras(
+  declarations: FileDeclaration[],
+  settings: TsUML2Settings,
+  diagramPathForLinks?: string | null,
+): string {
+  const lines: string[] = [];
+
+  // stereotype fills, matching the nomnoml header colors
+  const fills: { cssClass: string; fill: string; names: Set<string> }[] = [
+    { cssClass: "tsumlInterface", fill: "lightblue", names: new Set() },
+    { cssClass: "tsumlEnumeration", fill: "lightgreen", names: new Set() },
+    { cssClass: "tsumlType", fill: "lightgray", names: new Set() },
+  ];
+  for (const d of declarations) {
+    for (const i of d.interfaces) fills[0].names.add(escapeMermaid(i.name));
+    for (const e of d.enums) fills[1].names.add(escapeMermaid(e.name));
+    for (const t of d.types) fills[2].names.add(escapeMermaid(t.name));
+  }
+  for (const { cssClass, fill, names } of fills) {
+    if (names.size === 0) continue;
+    lines.push(`classDef ${cssClass} fill:${fill}`);
+    lines.push(`cssClass "${[...names].join(",")}" ${cssClass}`);
+  }
+
+  // type links: mermaid wraps the class node in <a href> at render time
+  if (settings.typeLinks && diagramPathForLinks) {
+    const linked = new Set<string>();
+    for (const d of declarations) {
+      for (const t of [...d.classes, ...d.interfaces, ...d.enums, ...d.types]) {
+        const name = escapeMermaid(t.name);
+        if (linked.has(name)) continue;
+        const relPath = t.getRelativeFilePath(diagramPathForLinks);
+        if (!relPath) continue;
+        linked.add(name);
+        lines.push(`click ${name} href "${relPath.replace(/"/g, '\\"')}"`);
+      }
+    }
+  }
+
+  return lines.length ? "\n" + lines.join("\n") : "";
 }
 
 /** Title as a single line (nomnoml directives and YAML frontmatter are line-based). */

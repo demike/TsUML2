@@ -92,7 +92,10 @@ declare class Ninja {
   `extends|implements|association`.
 - **Mermaid** (`--outMermaidDsl -`) — fluent, renders on GitHub; for humans.
 - **SVG for humans** (`-o diagram.svg`, add `-m` to draw member associations).
-- **nomnoml DSL** (`--outDsl -`).
+  Default engine is nomnoml; `--renderer mermaid` renders via headless mermaid v13
+  (deterministic, plain SVG, same type links and stereotype fills).
+- **Renderer DSL** (`--outDsl -`) — nomnoml DSL by default, mermaid DSL with
+  `--renderer mermaid`.
 
 ## Install
 

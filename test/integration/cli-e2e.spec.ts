@@ -309,4 +309,36 @@ describe("integration: agent-facing CLI contract", () => {
     },
     30_000,
   );
+
+  it(
+    "renders mermaid SVG with --renderer mermaid and writes the rendered DSL to --outDsl",
+    () => {
+      const sub = fs.mkdtempSync(path.join(os.tmpdir(), "tsuml2-mermaid-renderer-"));
+      const outSvg = path.join(sub, "out.svg");
+      const outDsl = path.join(sub, "out.dsl");
+      const r = spawnCli([...DEMO, "--renderer", "mermaid", "-o", outSvg, "--outDsl", outDsl]);
+      expect(r.status).toBe(0);
+
+      const svg = fs.readFileSync(outSvg, "utf8");
+      expect(svg).toContain("<svg");
+      expect(svg).toContain('data-id="Katana"');
+      expect(svg).toContain("<a href=");
+
+      const dsl = fs.readFileSync(outDsl, "utf8");
+      expect(dsl).toContain("classDiagram");
+      expect(dsl).toContain("click Katana href");
+
+      fs.rmSync(sub, { recursive: true, force: true });
+    },
+    30_000,
+  );
+
+  it(
+    "rejects an unknown --renderer value",
+    () => {
+      const r = spawnCli([...DEMO, "--renderer", "plantuml"]);
+      expect(r.status).not.toBe(0);
+    },
+    30_000,
+  );
 });

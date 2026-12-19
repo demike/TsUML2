@@ -139,7 +139,7 @@ export class  MermaidTemplate implements Template {
 }
 
 // utility functions
-function escapeMermaid(str: string) {
+export function escapeMermaid(str: string) {
     // Mermaid uses `~...~` for generics, so `<`/`>` become `~`. The `>` of an
     // arrow function type (`=>`) must be preserved, otherwise it turns into `=~`
     // and the stray `~` pairs with the following generic's opening `~`.

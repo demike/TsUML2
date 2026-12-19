@@ -6,6 +6,7 @@ import {
   getMermaidDSL,
   getNomnomlDSL,
   parseProject,
+  renderMermaidSvgFromDeclarations,
   renderNomnomlSvgFromDeclarations,
 } from "./diagram-engine";
 import { createConsoleDiagnosticsCollector, logger, provideDiagnostics } from "./diagnostics";
@@ -25,6 +26,7 @@ export async function createDiagram(settings: TsUML2Settings, options: CreateDia
 
   try {
     assertSingleStdout(settings);
+    assertRenderer(settings);
     const declarations = parseAndScope(settings);
 
     if (declarations.length === 0) {
@@ -43,7 +45,7 @@ export async function createDiagram(settings: TsUML2Settings, options: CreateDia
     const renderDeclarations = settings.memberAssociations ? declarations : stripAssociations(declarations);
     return await Promise.all([
       writeMermaidDslIfRequested(renderDeclarations, effectiveSettings),
-      writeNomnomlOutputsIfRequested(renderDeclarations, effectiveSettings),
+      writeSvgOutputsIfRequested(renderDeclarations, effectiveSettings),
       writeJsonIfRequested(declarations, effectiveSettings),
       writeDtsIfRequested(declarations, effectiveSettings),
     ]);
@@ -90,6 +92,13 @@ function assertSingleStdout(settings: TsUML2Settings): void {
   }
 }
 
+/** Guards library callers and config files, which bypass the CLI's choices validation. */
+function assertRenderer(settings: TsUML2Settings): void {
+  if (settings.renderer !== "nomnoml" && settings.renderer !== "mermaid") {
+    throw new Error(`unknown renderer "${settings.renderer}"; expected "nomnoml" or "mermaid"`);
+  }
+}
+
 /**
  * Resolves titleFromPackageInfo to `name@version` from package.json; an explicit
  * title takes precedence. Returns a copy so the caller's settings object is never
@@ -109,6 +118,7 @@ export {
   getNomnomlDSL,
   getMermaidDSL,
   renderNomnomlSvgFromDeclarations,
+  renderMermaidSvgFromDeclarations,
 };
 export type { ParseEngine } from "./parser/parser";
 
@@ -148,7 +158,7 @@ async function writeOutput(target: string, content: string, label: string): Prom
   await fs.writeFile(target, content);
 }
 
-async function writeNomnomlOutputsIfRequested(declarations: FileDeclaration[], settings: TsUML2Settings) {
+async function writeSvgOutputsIfRequested(declarations: FileDeclaration[], settings: TsUML2Settings) {
   const outDsl = settings.outDsl;
   const outFile = settings.outFile;
 
@@ -160,7 +170,10 @@ async function writeNomnomlOutputsIfRequested(declarations: FileDeclaration[], s
   let svg: string | undefined;
 
   if (outFile !== "") {
-    const rendered = renderNomnomlSvgFromDeclarations(declarations, settings, outFile);
+    const rendered =
+      settings.renderer === "mermaid"
+        ? await renderMermaidSvgFromDeclarations(declarations, settings, outFile)
+        : renderNomnomlSvgFromDeclarations(declarations, settings, outFile);
     dsl = rendered.dsl;
     svg = rendered.svg;
     try {
@@ -170,12 +183,12 @@ async function writeNomnomlOutputsIfRequested(declarations: FileDeclaration[], s
     }
   } else {
     // DSL-only mode: skip the SVG render entirely
-    dsl = getNomnomlDSL(declarations, settings);
+    dsl = settings.renderer === "mermaid" ? getMermaidDSL(declarations, settings) : getNomnomlDSL(declarations, settings);
   }
 
   if (outDsl !== "") {
     try {
-      await writeOutput(outDsl, dsl, "nomnoml DSL");
+      await writeOutput(outDsl, dsl, `${settings.renderer} DSL`);
     } catch (err) {
       logger().error("Error writing file: " + err);
     }

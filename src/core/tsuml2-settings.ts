@@ -18,6 +18,12 @@ export class TsUML2Settings {
     outFile: string = "out.svg";
 
     /**
+     * SVG rendering engine for outFile: "nomnoml" (default) or "mermaid"
+     * (headless mermaid v13). outDsl writes the DSL of the selected renderer.
+     */
+    renderer: "nomnoml" | "mermaid" = "nomnoml";
+
+    /**
      * show property types
      */
     propertyTypes= true;
