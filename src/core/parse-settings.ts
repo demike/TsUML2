@@ -70,6 +70,10 @@ import {
             describe: "the path to the SVG output file; pass an empty string to skip SVG output (DSL-only mode)",
             alias: "o",
             default: settings.outFile,
+        }).option('renderer', {
+            describe: "SVG rendering engine for --outFile: nomnoml (default) or mermaid (headless mermaid v13); --outDsl writes the DSL of the selected renderer",
+            choices: ["nomnoml", "mermaid"] as const,
+            default: settings.renderer,
         }).option('propertyTypes', {
             default: settings.propertyTypes,
             describe: "show property types and method parameter/return types",
@@ -87,7 +91,7 @@ import {
             array: true,
             string: true
         }).option('outDsl', {
-            describe: "the path to the output DSL file (nomnoml)",
+            describe: "the path to the output DSL file (of the selected --renderer)",
             string: true,
             required: false,
         }).option('mermaid', {
@@ -184,7 +188,11 @@ import {
         if(argv.outFile != null && !(parser.parsed as any).defaulted.outFile) {
             settings.outFile = argv.outFile;
         }
-       
+
+        if(argv.renderer != null && !(parser.parsed as any).defaulted.renderer) {
+            settings.renderer = argv.renderer;
+        }
+
         if(argv.nomnoml) {
             settings.nomnoml = argv.nomnoml;
         }

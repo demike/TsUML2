@@ -243,4 +243,36 @@ describe("parseSettingsFromArgs", () => {
     ]);
     expect(settings.mermaid).toEqual(["direction LR", "%% comment"]);
   });
+
+  it("defaults renderer to nomnoml and parses --renderer mermaid", async () => {
+    process.argv = ["node", "tsuml2", "--glob", "./src/**/*.ts"];
+    const parseSettingsFromArgs = await loadParser();
+    const settings = new TsUML2Settings();
+    parseSettingsFromArgs(settings);
+    expect(settings.renderer).toBe("nomnoml");
+
+    process.argv = ["node", "tsuml2", "--glob", "./src/**/*.ts", "--renderer", "mermaid"];
+    const settings2 = new TsUML2Settings();
+    parseSettingsFromArgs(settings2);
+    expect(settings2.renderer).toBe("mermaid");
+  });
+
+  it("applies renderer from config.json and lets the CLI override it", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tsuml2-parse-settings-"));
+    const configPath = path.join(tmpDir, "config.json");
+    fs.writeFileSync(configPath, JSON.stringify({ renderer: "mermaid" }), "utf8");
+
+    process.argv = ["node", "tsuml2", "--glob", "./src/**/*.ts", "--config", configPath];
+    const parseSettingsFromArgs = await loadParser();
+    const settings = new TsUML2Settings();
+    parseSettingsFromArgs(settings);
+    expect(settings.renderer).toBe("mermaid");
+
+    process.argv = ["node", "tsuml2", "--glob", "./src/**/*.ts", "--config", configPath, "--renderer", "nomnoml"];
+    const settings2 = new TsUML2Settings();
+    parseSettingsFromArgs(settings2);
+    expect(settings2.renderer).toBe("nomnoml");
+
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
 });
