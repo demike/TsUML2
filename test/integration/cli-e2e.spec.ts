@@ -313,7 +313,10 @@ describe("integration: agent-facing CLI contract", () => {
   it(
     "renders mermaid SVG with --renderer mermaid and writes the rendered DSL to --outDsl",
     () => {
-      const sub = fs.mkdtempSync(path.join(os.tmpdir(), "tsuml2-mermaid-renderer-"));
+      // same drive as the demo sources: across drives (Windows CI: repo D:,
+      // os.tmpdir() C:) path.relative yields D:/... which mermaid refuses as an
+      // unknown URL scheme, dropping every type link
+      const sub = fs.mkdtempSync(path.join(repoRoot, "tsuml2-mermaid-renderer-"));
       const outSvg = path.join(sub, "out.svg");
       const outDsl = path.join(sub, "out.dsl");
       const r = spawnCli([...DEMO, "--renderer", "mermaid", "-o", outSvg, "--outDsl", outDsl]);

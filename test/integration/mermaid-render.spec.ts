@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -43,7 +42,11 @@ describe("integration: mermaid SVG renderer (opt-in)", () => {
   });
 
   function tmpDir(prefix: string) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    // same drive as the demo sources: on Windows CI the repo is on D: while
+    // os.tmpdir() is on C:, and path.relative across drives yields an absolute
+    // path (D:/...) that mermaid's URL policy refuses as an unknown scheme,
+    // dropping every type link. Relative links only exist within one drive.
+    const dir = fs.mkdtempSync(path.join(process.cwd(), prefix));
     tmpDirs.push(dir);
     return dir;
   }

@@ -78,3 +78,10 @@ projects; nomnoml is then deprecated and removed in a later major.
   deprecate `--nomnoml`/`renderNomnomlSVG*` and remove nomnoml in a later major.
 - The mermaid pin is exact; upgrades are deliberate, reviewed events while v13
   matures.
+- **Cross-drive limitation (Windows):** type links are relative URLs. When the
+  SVG is written to a different drive than the sources, no relative path exists
+  (`path.relative` returns an absolute `D:/...` path); mermaid's URL policy
+  refuses the drive letter as an unknown scheme and drops the links (with a
+  `URL_REFUSED` warning). nomnoml writes such hrefs, but browsers cannot resolve
+  them either — this never worked. Keep the SVG output on the sources' drive for
+  working type links.
