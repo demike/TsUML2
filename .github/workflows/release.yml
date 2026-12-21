@@ -64,8 +64,9 @@ jobs:
           draft: false
           prerelease: false
 
-      # publish to npm
+      # publish to npm via trusted publishing (OIDC): the job's id-token: write
+      # permission authenticates this workflow to npm; no npm token needed.
+      # Requires the trusted publisher configured on npmjs.com (tsuml2 →
+      # Settings → Trusted Publishing → demike/TsUML2, release.yml).
       - name: publish to npm
         run: npm publish --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.npm_token}}
