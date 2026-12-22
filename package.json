@@ -17,7 +17,7 @@
     "chalk": "^4.1.2",
     "nomnoml": "^1.6.2",
     "typescript": "~7.1.2",
-    "yargs": "^17.7.3"
+    "yargs": "^18.2.1"
   },
   "engines": {
     "node": ">=22.12.0"
